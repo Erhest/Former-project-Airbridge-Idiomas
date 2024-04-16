@@ -4,30 +4,55 @@ import { Box, Button, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-export default function Exercise(props: Object) {
-    // const { Home } = props
-    const router = useRouter()
-    const {language, module} = props?.searchParams
-    const [exercise, setExercise] = useState({
-        title: 'Carro',
-        words: ['bike', 'motor', 'house', 'test', 'car'],
-        correct: ['car']
-    })
-    useEffect(() => {
-        httpRequest()
+// http://localhost:3000
 
+export default function Exercise(props: Object) {
+    const router = useRouter()
+    const { language, module } = props?.searchParams
+    const [indice, setIndice] = useState(0)
+    const [exercises, setExercises] = useState([
+        {
+            title: 'Carro',
+            words: ['bike', 'motor', 'house', 'test', 'car'],
+            correct: ['car']
+        },
+        {
+            title: 'Casa',
+            words: ['bike', 'motor', 'house', 'test', 'car'],
+            correct: ['house']
+        },
+        {
+            title: 'Moto',
+            words: ['bike', 'motor', 'house', 'test', 'car'],
+            correct: ['bike']
+        }
+    ])
+
+    const exercise = exercises[indice]
+
+    useEffect(() => {
+        // httpRequest()
     }, [])
 
-    const httpRequest = async () => {
-
+    const handleNextQuestion = (isCorrect: boolean) => {
+        if (isCorrect) {
+            if (indice < exercises.length - 1) {
+                setIndice(indice + 1);
+            }
+        } else {
+            // setError
+        }
     }
+
 
     return (
         <Box>
-            <Button onClick={() => router.push('/')}>Go Back</Button>
-            <Typography>{language}</Typography>
-            <Typography>{module}</Typography>
-            <ExerciseWords item={exercise}/>
+            <Box>
+                <Button onClick={() => router.push('/')}>Go Back</Button>
+                <Typography>{language}</Typography>
+                <Typography>{module}</Typography>
+                <ExerciseWords item={exercise} onNextQuestion={handleNextQuestion} />
+            </Box>
         </Box>
-    );
+    )
 }

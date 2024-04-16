@@ -1,17 +1,16 @@
 "use client"
 import { Box, Button, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 
-export default function ExerciseWords(props: Object) {
-    const { item } = props
-
-
-    const handleAnswer = async (answer: String) => {
-        if (answer == item.correct)
+export default function ExerciseWords({ item, onNextQuestion }) {
+    const handleAnswer = (answer) => {
+        if (item.correct.includes(answer)) {
+            onNextQuestion(true)
             alert('Acertou')
-        else
+        } else {
+            onNextQuestion(false)
             alert('Errou')
+        }
     }
 
     return (
@@ -22,17 +21,15 @@ export default function ExerciseWords(props: Object) {
                     display: 'flex', flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center', gap: 2
                 }}
             >
-                {
-                    item?.words.map((item, i) => (
-                        <Button
-                            key={i}
-                            onClick={() => handleAnswer(item)}
-                        >
-                            {item}
-                        </Button>
-                    ))
-                }
+                {item?.words.map((word, i) => (
+                    <Button
+                        key={i}
+                        onClick={() => handleAnswer(word)}
+                    >
+                        {word}
+                    </Button>
+                ))}
             </Box>
         </Box>
-    );
+    )
 }
