@@ -4,8 +4,8 @@ import { Box, Button, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 
 interface PageProps {
-    classRoom: string,
-    goBack: () => any,
+    classRoom: number | string | any,
+    goBack: () => void,
     params: { slug: string | any};
     searchParams: { [key: string]: string | string[] | any | undefined };
 }

@@ -4,9 +4,15 @@ import { Box, Button, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 import Classroom from "./classroom";
 
-export default function Videos(props: Object) {
-    const { module, goBack } = props
-    const [classroom, setClassroom] = useState('')
+interface PageProps {
+    level: number | string | any,
+    goBack: () => void | any,
+    params: { slug: string | any};
+    searchParams: { [key: string]: string | string[] | any | undefined };
+}
+
+export default function Videos({ level, goBack, params, searchParams }: PageProps) {
+    const [classroom, setClassroom] = useState<number | any>('')
     useEffect(() => {
         httpRequest()
 
@@ -29,7 +35,7 @@ export default function Videos(props: Object) {
         >
             <Button onClick={goBack}>Go Back</Button>
             <Typography>List Videos</Typography>
-            <Typography>Module {module}</Typography>
+            <Typography>Module {level}</Typography>
             <Button onClick={() => setClassroom(1)}>Watch video</Button>
         </Box>
     );

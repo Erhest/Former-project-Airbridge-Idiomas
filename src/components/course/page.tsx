@@ -3,12 +3,12 @@ import { Avatar, Box, Button, List, ListItem, ListItemAvatar, ListItemText, List
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+
 import Videos from "./videos";
 
 export default function Course(props: Object) {
     // const { course } = props
-    const [module, setModule] = useState('')
+    const [level, setLevel] = useState<number | any>('')
 
     useEffect(() => {
         httpRequest()
@@ -20,15 +20,16 @@ export default function Course(props: Object) {
     }
 
     const handleGoBack = () => {
-        setModule('')
+        setLevel('')
     }
 
     const httpRequest = async () => {
 
     }
 
-    if(module)
-        return <Videos module={module} goBack={handleGoBack} />
+    if(level)
+        return <Videos level={level} goBack={handleGoBack} />
+
     return (
         <Box
             sx={{
@@ -46,7 +47,7 @@ export default function Course(props: Object) {
                             'Basic'
                     }
                 >
-                    <ListItem onClick={() => setModule(1)}>
+                    <ListItem onClick={() => setLevel(1)}>
                         <ListItemAvatar>
                             <Avatar>
                                 <PlayArrowIcon />
