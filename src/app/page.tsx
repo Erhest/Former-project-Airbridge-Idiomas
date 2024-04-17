@@ -3,7 +3,7 @@ import Login from "@/components/login/page";
 // import styles from "./page.module.css";
 import { Box, Button, Typography } from '@mui/material';
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import SchoolRoundedIcon from '@mui/icons-material/SchoolRounded';
 import FitnessCenterRoundedIcon from '@mui/icons-material/FitnessCenterRounded';
@@ -17,11 +17,14 @@ import Challenge from "@/components/challenge/page";
 import Perfil from "@/components/perfil/page";
 import HomeComponent from "@/components/home/page";
 
-export default function Home() {
+const indexMenu = ['course', 'exercise', 'home', 'challenge', 'perfil']
+export default function Home(props: Object) {
   const router = useRouter()
+  const { menu } = props?.searchParams
   const [user, setUser] = useState(true)
-  const [page, setPage] = useState(2)
-  // console.log(matchs)
+  const [page, setPage] = useState(indexMenu.indexOf(menu) || 2)
+  router.replace('/');
+
   if (!user)
     return <Login />
 
