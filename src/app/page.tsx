@@ -18,9 +18,15 @@ import Perfil from "@/components/perfil/page";
 import HomeComponent from "@/components/home/page";
 
 const indexMenu = ['course', 'exercise', 'home', 'challenge', 'perfil']
-export default function Home(props: Object) {
+
+interface PageProps {
+  params: { slug: string };
+  searchParams: { [key: string]: string | string[] | any | undefined  };
+}
+
+export default function Home({ params, searchParams }: PageProps) {
   const router = useRouter()
-  const { menu } = props?.searchParams
+  const { menu } = searchParams
   const [user, setUser] = useState(true)
   const [page, setPage] = useState(indexMenu.indexOf(menu) || 2)
   router.replace('/');
