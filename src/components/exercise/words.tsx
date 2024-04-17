@@ -1,6 +1,5 @@
 import React from "react";
 import { Box, Button, Typography } from "@mui/material";
-import { useRouter } from "next/navigation";
 
 interface Item {
     title: string;
