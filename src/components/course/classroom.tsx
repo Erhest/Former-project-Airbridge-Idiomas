@@ -3,8 +3,17 @@ import { Box, Button, Typography } from "@mui/material";
 
 import { useEffect, useState } from "react";
 
-export default function Classroom(props: Object) {
-    const { classRoom, goBack } = props
+interface PageProps {
+    classRoom: any,
+    goBack: () => void,
+    params: { slug: string | any };
+    searchParams: { [key: string]: string | string[] | any | undefined };
+}
+
+export default function Classroom({ classRoom, goBack, params, searchParams }: PageProps) {
+    console.log(classRoom)
+    // const { classRoom, goBack } = params
+
 
     useEffect(() => {
         httpRequest()
@@ -23,7 +32,7 @@ export default function Classroom(props: Object) {
         >
             <Button onClick={goBack}>Go Back</Button>
             <Typography>Aula {classRoom}</Typography>
-            <iframe width="560" height="315" src="https://www.youtube.com/embed/PqvaEVV_zNg?si=t_rYPv-scLpawiSn" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            <iframe width="560" height="315" src="https://www.youtube.com/embed/PqvaEVV_zNg?si=t_rYPv-scLpawiSn" title="YouTube video player" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
         </Box>
     );
 }
