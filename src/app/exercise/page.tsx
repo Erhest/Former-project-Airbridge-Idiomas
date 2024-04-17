@@ -65,7 +65,7 @@ export default function Exercise({ params, searchParams }: PageProps) {
             <Box>
                 <img src='https://airbridge.com.br/img/item1.jpg' alt='image' width={200} height='auto' />
                 <br />
-                <audio controls autoplay={true}>
+                <audio controls >
                     <source src="https://airbridge.com.br/audios/Pardon.mp3" type="audio/mpeg" />
                     Your browser does not support the audio element.
                 </audio>
