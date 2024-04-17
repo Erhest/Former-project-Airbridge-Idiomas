@@ -27,7 +27,7 @@ export default function Exercises(props: Object) {
                 <Typography>Basic 1</Typography>
                 {
                     exercises.map((classroom, i) => (
-                        <Button onClick={() => router.push('/exercise?language=en&module=1')}>Classroom {classroom}</Button>
+                        <Button key={i} onClick={() => router.push('/exercise?language=en&module=1')}>Classroom {classroom}</Button>
                     ))
                 }
             </Box>

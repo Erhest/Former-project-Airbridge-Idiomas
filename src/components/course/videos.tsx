@@ -1,32 +1,39 @@
-"use client"
+import React, { useEffect, useState } from "react";
 import { Box, Button, Typography } from "@mui/material";
-
-import { useEffect, useState } from "react";
 import Classroom from "./classroom";
 
 interface PageProps {
-    level: number | string | any | undefined,
-    goBack: () => void | any | undefined,
-    params: { slug: string | any | undefined};
-    searchParams: { [key: string]: string | string[] | any | undefined };
+    level: number | string | undefined;
+    goBack: () => void | undefined;
+    params: { slug: string | undefined };
+    searchParams: { [key: string]: string | string[] | undefined };
 }
 
-export default function Videos({ level, goBack, params, searchParams }: PageProps) {
-    const [classroom, setClassroom] = useState<number | any>('')
+const Videos: React.FC<PageProps> = ({ level, goBack, params, searchParams }) => {
+    const [classroom, setClassroom] = useState<number | null>(null);
+
     useEffect(() => {
-        httpRequest()
-
-    }, [])
-
-    const httpRequest = async () => {
-
-    }
+        // Aqui você pode chamar a função para fazer a solicitação HTTP
+        // httpRequest();
+    }, []);
 
     const handleGoBack = () => {
-        setClassroom('')
+        setClassroom(null);
+    };
+
+    const handleWatchVideo = () => {
+        setClassroom(1);
+    };
+
+    // Função para a solicitação HTTP, você pode implementá-la conforme necessário
+    const httpRequest = async () => {
+        // Implementação da solicitação HTTP
+    };
+
+    if (classroom !== null) {
+        return <Classroom classRoom={classroom} goBack={handleGoBack} />;
     }
-    if (classroom)
-        return <Classroom classRoom={classroom} goBack={handleGoBack} />
+
     return (
         <Box
             sx={{
@@ -36,7 +43,9 @@ export default function Videos({ level, goBack, params, searchParams }: PageProp
             <Button onClick={goBack}>Go Back</Button>
             <Typography>List Videos</Typography>
             <Typography>Module {level}</Typography>
-            <Button onClick={() => setClassroom(1)}>Watch video</Button>
+            <Button onClick={handleWatchVideo}>Watch video</Button>
         </Box>
     );
-}
+};
+
+export default Videos;

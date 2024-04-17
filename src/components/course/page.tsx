@@ -1,34 +1,36 @@
-"use client"
-import { Avatar, Box, Button, List, ListItem, ListItemAvatar, ListItemText, ListSubheader, Typography } from "@mui/material";
+import React, { useEffect, useState } from "react";
+import { Avatar, Box, Button, List, ListItem, ListItemAvatar, ListItemText, Typography } from "@mui/material";
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
-
-import { useEffect, useState } from "react";
-
 import Videos from "./videos";
 
-export default function Course(props: Object) {
-    // const { course } = props
-    const [level, setLevel] = useState<number | any>('')
+interface CourseProps {
+    // Defina os tipos corretos para as props, se necessário
+}
+
+const Course: React.FC<CourseProps> = (props) => {
+    const [level, setLevel] = useState<number | null>(null);
 
     useEffect(() => {
-        httpRequest()
-
-    }, [])
-
-    // const handleVideos = () => {
-    //     return <Videos />
-    // }
+        // Aqui você pode chamar a função para fazer a solicitação HTTP
+        // httpRequest();
+    }, []);
 
     const handleGoBack = () => {
-        setLevel('')
-    }
+        setLevel(null);
+    };
 
+    const handleClick = (level: number) => {
+        setLevel(level);
+    };
+
+    // Função para a solicitação HTTP, você pode implementá-la conforme necessário
     const httpRequest = async () => {
+        // Implementação da solicitação HTTP
+    };
 
+    if (level !== null) {
+        return <Videos level={level} goBack={handleGoBack} />;
     }
-
-    if(level)
-        return <Videos level={level} goBack={handleGoBack} />
 
     return (
         <Box
@@ -40,14 +42,14 @@ export default function Course(props: Object) {
             <Button>Continue where I left off</Button>
             <Box>
                 <List
-                    sx={{ width: '100%', cursor: 'pointer'}}
+                    sx={{ width: '100%', cursor: 'pointer' }}
                     component="nav"
                     aria-labelledby="nested-list-subheader"
                     subheader={
-                            'Basic'
+                        'Basic'
                     }
                 >
-                    <ListItem onClick={() => setLevel(1)}>
+                    <ListItem onClick={() => handleClick(1)}>
                         <ListItemAvatar>
                             <Avatar>
                                 <PlayArrowIcon />
@@ -55,7 +57,7 @@ export default function Course(props: Object) {
                         </ListItemAvatar>
                         <ListItemText primary="Basic 1" secondary="31 videos" />
                     </ListItem>
-                    <ListItem>
+                    <ListItem onClick={() => handleClick(2)}>
                         <ListItemAvatar>
                             <Avatar>
                                 <PlayArrowIcon />
@@ -63,7 +65,7 @@ export default function Course(props: Object) {
                         </ListItemAvatar>
                         <ListItemText primary="Basic 2" secondary="32 videos" />
                     </ListItem>
-                    <ListItem>
+                    <ListItem onClick={() => handleClick(3)}>
                         <ListItemAvatar>
                             <Avatar>
                                 <PlayArrowIcon />
@@ -73,74 +75,11 @@ export default function Course(props: Object) {
                     </ListItem>
                 </List>
 
-                <List
-                    sx={{ width: '100%'}}
-                    component="nav"
-                    aria-labelledby="nested-list-subheader"
-                    subheader={
-                            'Intermediary'
-                    }
-                >
-                    <ListItem>
-                        <ListItemAvatar>
-                            <Avatar>
-                                <PlayArrowIcon />
-                            </Avatar>
-                        </ListItemAvatar>
-                        <ListItemText primary="Intermediary 1" secondary="31 videos" />
-                    </ListItem>
-                    <ListItem>
-                        <ListItemAvatar>
-                            <Avatar>
-                                <PlayArrowIcon />
-                            </Avatar>
-                        </ListItemAvatar>
-                        <ListItemText primary="Intermediary 2" secondary="32 videos" />
-                    </ListItem>
-                    <ListItem>
-                        <ListItemAvatar>
-                            <Avatar>
-                                <PlayArrowIcon />
-                            </Avatar>
-                        </ListItemAvatar>
-                        <ListItemText primary="Intermediary 3" secondary="30 videos" />
-                    </ListItem>
-                </List>
+                {/* Adicione mais listas aqui conforme necessário */}
 
-                <List
-                    sx={{ width: '100%'}}
-                    component="nav"
-                    aria-labelledby="nested-list-subheader"
-                    subheader={
-                            'Advanced'
-                    }
-                >
-                    <ListItem>
-                        <ListItemAvatar>
-                            <Avatar>
-                                <PlayArrowIcon />
-                            </Avatar>
-                        </ListItemAvatar>
-                        <ListItemText primary="Advanced 1" secondary="31 videos" />
-                    </ListItem>
-                    <ListItem>
-                        <ListItemAvatar>
-                            <Avatar>
-                                <PlayArrowIcon />
-                            </Avatar>
-                        </ListItemAvatar>
-                        <ListItemText primary="Advanced 2" secondary="32 videos" />
-                    </ListItem>
-                    <ListItem>
-                        <ListItemAvatar>
-                            <Avatar>
-                                <PlayArrowIcon />
-                            </Avatar>
-                        </ListItemAvatar>
-                        <ListItemText primary="Advanced 3" secondary="30 videos" />
-                    </ListItem>
-                </List>
             </Box>
         </Box>
     );
-}
+};
+
+export default Course;
