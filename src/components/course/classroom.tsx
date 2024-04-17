@@ -4,14 +4,14 @@ import { Box, Button, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 
 interface PageProps {
-    classRoom: any,
-    goBack: () => void | Object | any,
-    params: { slug: string | any };
+    classRoom: string,
+    goBack: () => any,
+    params: { slug: string | any};
     searchParams: { [key: string]: string | string[] | any | undefined };
 }
 
 export default function Classroom({ classRoom, goBack, params, searchParams }: PageProps) {
-    console.log(classRoom)
+    // console.log(goBack)
     // const { classRoom, goBack } = params
 
 
