@@ -4,8 +4,6 @@ import { Box, Button, Typography } from "@mui/material";
 interface PageProps {
     classRoom: number | string | undefined;
     goBack: () => void | undefined;
-    params: { slug: string | undefined };
-    searchParams: { [key: string]: string | string[] | undefined };
 }
 
 const Classroom: React.FC<PageProps> = ({ classRoom, goBack }) => {

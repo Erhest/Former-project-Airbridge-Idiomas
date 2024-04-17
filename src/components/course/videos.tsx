@@ -5,8 +5,6 @@ import Classroom from "./classroom";
 interface PageProps {
     level: number | string | undefined;
     goBack: () => void | undefined;
-    params: { slug: string | undefined };
-    searchParams: { [key: string]: string | string[] | undefined };
 }
 
 const Videos: React.FC<PageProps> = ({ level, goBack }) => {

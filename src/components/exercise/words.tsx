@@ -1,17 +1,29 @@
-"use client"
+import React from "react";
 import { Box, Button, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 
-export default function ExerciseWords({ item, onNextQuestion }) {
-    const handleAnswer = (answer) => {
-        if (item.correct.includes(answer)) {
-            onNextQuestion(true)
-            alert('Acertou')
+interface Item {
+    title: string;
+    words: string[];
+    correct: string[];
+}
+
+interface ExerciseWordsProps {
+    item: Item | null;
+    onNextQuestion: (isCorrect: boolean) => void;
+}
+
+const ExerciseWords: React.FC<ExerciseWordsProps> = ({ item, onNextQuestion }) => {
+    
+    const handleAnswer = (answer: string) => {
+        if (item && item.correct.includes(answer)) {
+            onNextQuestion(true);
+            alert('Acertou');
         } else {
-            onNextQuestion(false)
-            alert('Errou')
+            onNextQuestion(false);
+            alert('Errou');
         }
-    }
+    };
 
     return (
         <Box>
@@ -31,5 +43,7 @@ export default function ExerciseWords({ item, onNextQuestion }) {
                 ))}
             </Box>
         </Box>
-    )
-}
+    );
+};
+
+export default ExerciseWords;
