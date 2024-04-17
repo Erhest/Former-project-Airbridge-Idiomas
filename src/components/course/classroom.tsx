@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 interface PageProps {
     classRoom: any,
-    goBack: () => void,
+    goBack: () => void | Object | any,
     params: { slug: string | any };
     searchParams: { [key: string]: string | string[] | any | undefined };
 }
