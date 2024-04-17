@@ -5,9 +5,9 @@ import { useEffect, useState } from "react";
 import Classroom from "./classroom";
 
 interface PageProps {
-    level: number | string | any,
-    goBack: () => void | any,
-    params: { slug: string | any};
+    level: number | string | any | undefined,
+    goBack: () => void | any | undefined,
+    params: { slug: string | any | undefined};
     searchParams: { [key: string]: string | string[] | any | undefined };
 }
 
