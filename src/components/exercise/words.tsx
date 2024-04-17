@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Box, Button, Typography } from "@mui/material";
 
 interface Item {
@@ -8,21 +8,21 @@ interface Item {
 }
 
 interface ExerciseWordsProps {
-    item: Item | null;
-    onNextQuestion: (isCorrect: boolean) => void;
+    item: Item | null
+    onAnswer : (answer: string) => void
 }
 
-const ExerciseWords: React.FC<ExerciseWordsProps> = ({ item, onNextQuestion }) => {
+const ExerciseWords: React.FC<ExerciseWordsProps> = ({ item, onAnswer }) => {
+    const [disabled, setDisabled] = useState(false)
     
     const handleAnswer = (answer: string) => {
-        if (item && item.correct.includes(answer)) {
-            onNextQuestion(true);
-            alert('Acertou');
-        } else {
-            onNextQuestion(false);
-            alert('Errou');
-        }
-    };
+        setDisabled(true)
+        onAnswer(answer)
+    }
+
+    useEffect(() => {
+        setDisabled(false)
+    }, [item])
 
     return (
         <Box>
@@ -35,6 +35,7 @@ const ExerciseWords: React.FC<ExerciseWordsProps> = ({ item, onNextQuestion }) =
                 {item?.words.map((word, i) => (
                     <Button
                         key={i}
+                        disabled={disabled}
                         onClick={() => handleAnswer(word)}
                     >
                         {word}
@@ -42,7 +43,7 @@ const ExerciseWords: React.FC<ExerciseWordsProps> = ({ item, onNextQuestion }) =
                 ))}
             </Box>
         </Box>
-    );
-};
+    )
+}
 
-export default ExerciseWords;
+export default ExerciseWords
