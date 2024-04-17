@@ -9,7 +9,7 @@ interface PageProps {
     searchParams: { [key: string]: string | string[] | undefined };
 }
 
-const Videos: React.FC<PageProps> = ({ level, goBack, params, searchParams }) => {
+const Videos: React.FC<PageProps> = ({ level, goBack }) => {
     const [classroom, setClassroom] = useState<number | null>(null);
 
     useEffect(() => {
