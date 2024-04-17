@@ -4,10 +4,14 @@ import { Box, Button, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+interface PageProps {
+    params: { slug: string };
+    searchParams: { [key: string]: string | string[] | undefined };
+  }
 
-export default function Exercise(props: Object) {
+export default function Exercise({ params, searchParams }: PageProps) {
     const router = useRouter()
-    const { language, module } = props?.searchParams
+    const { language, module } = searchParams
     const [indice, setIndice] = useState(0)
     const [exercises, setExercises] = useState([
         {
