@@ -15,9 +15,9 @@ export default function Course(props: Object) {
 
     }, [])
 
-    const handleVideos = () => {
-        return <Videos />
-    }
+    // const handleVideos = () => {
+    //     return <Videos />
+    // }
 
     const handleGoBack = () => {
         setLevel('')
