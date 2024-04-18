@@ -4,6 +4,8 @@ import { Box, Button, Typography, CircularProgress } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+//component
+
 interface PageProps {
     params: { slug: string };
     searchParams: { [key: string]: string | string[] | undefined };
@@ -52,13 +54,14 @@ export default function Exercise({ params, searchParams }: PageProps) {
     ])
 
     const [error, setError] = useState(false)
-    const [correctAnswer, setCorrectAnswer] = useState("")
+    const [correct, setCorrect] = useState(false)
+    const [lives, setLives] = useState(3)
 
     const exercise = exercises[indice]
 
     useEffect(() => {
         setError(false)
-        setCorrectAnswer("")
+        setCorrect(false)
     }, [indice]);
 
     const handleNextQuestion = () => {
@@ -69,10 +72,13 @@ export default function Exercise({ params, searchParams }: PageProps) {
 
     const handleAnswer = (answer: string) => {
         if (exercise.correct.includes(answer)) {
-            handleNextQuestion()
+            setCorrect(true);
         } else {
             setError(true);
-            setCorrectAnswer(exercise.correct[0]);
+            setLives(lives - 1);
+            if (lives === 1) {
+                router.push('/?menu=main');
+            }
         }
     }
 
@@ -93,31 +99,29 @@ export default function Exercise({ params, searchParams }: PageProps) {
                 <Typography>{module}</Typography>
                 <ExerciseWords item={exercise} onAnswer={handleAnswer} />
             </Box>
-            {error && (
-            <Box
-                sx={{
-                    position: 'fixed',
-                    top: 0,
-                    left: 0,
-                    width: '100%',
-                    height: '100%',
-                    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                    zIndex: 9999,
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center'
-                }}
-            >
-                <Box sx={{ textAlign: 'center' }}>
-                    <Typography variant="h6">Você errou!</Typography>
-                    <Typography variant="body1">A resposta correta é: {correctAnswer}</Typography>
-                    <Button variant="contained" onClick={handleNextQuestion}>Seguir</Button>
+            {(error || correct) && (
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        bottom: 0,
+                        left: 0,
+                        width: '100%',
+                        backgroundColor: error ? 'red' : 'green',
+                        color: 'white',
+                        textAlign: 'center',
+                        padding: '10px',
+                        zIndex: 1
+                    }}
+                >
+                    {error && <Typography variant="h6">Você errou! A resposta certa é {exercise.correct}</Typography>}
+                    {correct && <Typography variant="h6">Você acertou!</Typography>}
+                    <Button variant="contained" onClick={handleNextQuestion}>Próximo</Button>
                 </Box>
-            </Box>
             )}
 
-            <Box sx={{ position: 'fixed', bottom: 0, left: 0, width: '100%', p: 2 }}>
-                <CircularProgress variant="determinate" value={(indice + 1) / exercises.length * 100} />
+            <Box sx={{ position: 'absolute', top: 0, left: 0, width: '100%', p: 2 }}>
+                <Typography variant="h6" align="center">Progresso: {indice + 1}/{exercises.length}</Typography>
+                <Typography variant="h6" align="center">Vidas: {lives}</Typography>
             </Box>
         </Box>
     )
