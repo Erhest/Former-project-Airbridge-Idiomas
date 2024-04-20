@@ -29,7 +29,8 @@ const ExerciseWords: React.FC<ExerciseWordsProps> = ({ item, onAnswer }) => {
             <Typography align="center">{item?.title}</Typography>
             <Box
                 sx={{
-                    display: 'flex', flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center', gap: 2
+                    display: 'flex', flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center', gap: 2,
+                    overflowX: 'hidden'
                 }}
             >
                 {item?.words.map((word, i) => (
