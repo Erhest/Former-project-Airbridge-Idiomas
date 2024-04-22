@@ -9,16 +9,19 @@ import { useEffect, useState } from "react";
 //component
 
 interface Item {
-    title: string;
-    words: string[];
-    correct: string[];
-    img?: string | null;
-    audio?: string | null;
+    title: string
+    words: string[]
+    correct: string[]
+    img?: string | null
+    audio?: string | null
 }
 
+interface ExerciseProps {
+    exercise: Item;
+}
 interface PageProps {
-    params: { slug: string };
-    searchParams: { [key: string]: string | string[] | undefined };
+    params: { slug: string }
+    searchParams: { [key: string]: string | string[] | undefined }
 }
 
 export default function Exercise({ params, searchParams }: PageProps) {
@@ -68,6 +71,9 @@ export default function Exercise({ params, searchParams }: PageProps) {
     const [lives, setLives] = useState(3)
     const [showOpeningScreen, setShowOpeningScreen] = useState(true)
     const [showEndingScreen, setShowEndingScreen] = useState(false)
+    const [audioPlaying, setAudioPlaying] = useState(false)
+    const [playbackRate, setPlaybackRate] = useState(1)
+    const [timer, setTimer] = useState(0)
 
     const exercise = exercises[indice]
 
@@ -75,6 +81,16 @@ export default function Exercise({ params, searchParams }: PageProps) {
         setError(false)
         setCorrect(false)
     }, [indice])
+   
+    useEffect(() => {
+        setAudioPlaying(false)
+    }, [indice])
+
+    useEffect(() => {
+        if (exercise.audio) {
+            setAudioPlaying(true)
+        }
+    }, [exercise])
 
     const handleContinue = () => {
         setShowOpeningScreen(false)
@@ -107,62 +123,99 @@ export default function Exercise({ params, searchParams }: PageProps) {
             }
         }
     }
+    const formatTime = (seconds: number) => {
+        const minutes = Math.floor(seconds / 60)
+        const remainingSeconds = seconds % 60
+        return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`
+    }
+
+    useEffect(() => {
+        let interval: NodeJS.Timeout
+        if (!showOpeningScreen && !showEndingScreen) {
+            interval = setInterval(() => {
+                setTimer(prevTimer => prevTimer + 1)
+            }, 1000)
+        }
+        return () => clearInterval(interval)
+    }, [showOpeningScreen, showEndingScreen])
+
+    useEffect(() => {
+        if (exercise.audio && audioPlaying) {
+            const audioElement = new Audio(exercise.audio)
+            audioElement.playbackRate = playbackRate
+            audioElement.play()
+            audioElement.addEventListener('ended', () => setAudioPlaying(false))
+        }
+    }, [exercise.audio, audioPlaying, playbackRate])
+
+    const playAudio = (rate: number) => {
+        setPlaybackRate(rate)
+        setAudioPlaying(true)
+    }
+
     const handleRestart = () => {
         setShowEndingScreen(false);
         setIndice(0);
     }
 
     return (
-        <Box sx={{}}>
         <Box>
-            {showOpeningScreen ? (
-                <OpeningScreen onContinue={handleContinue} onBook={handleBook} onVideo={handleVideo} />
-            ) : showEndingScreen ? (
-                <EndingScreen onRestart={handleRestart} />
-            ) : (
-                <Box>
+            <Box>
+                {showOpeningScreen ? (
+                    <OpeningScreen onContinue={handleContinue} onBook={handleBook} onVideo={handleVideo} />
+                ) : showEndingScreen ? (
+                    <EndingScreen onRestart={handleRestart} />
+                ) : (
                     <Box>
-                        {exercise.img && (
-                            <img src={exercise.img} alt="Imagem" width={200} height="auto" />
-                        )}
-                        {exercise.audio && (
-                            <audio controls>
-                                <source src={exercise.audio} type="audio/mpeg" />
-                                Your browser does not support the audio element.
-                            </audio>
-                        )}
-                        <Button onClick={() => router.push('/?menu=exercise')}>Go Back</Button>
-                        <Typography>{language}</Typography>
-                        <Typography>{module}</Typography>
-                        <ExerciseWords item={exercise} onAnswer={handleAnswer} />
-                    </Box>
-                    {(error || correct) && (
-                        <Box
-                            sx={{
-                                position: 'absolute',
-                                bottom: 0,
-                                left: 0,
-                                width: '100%',
-                                backgroundColor: error ? 'red' : 'green',
-                                color: 'white',
-                                textAlign: 'center',
-                                padding: '10px',
-                                zIndex: 1,
-                                margin: 'auto'
-                            }}
-                        >
-                            {error && <Typography variant="h6">Você errou! A resposta certa é {exercise.correct}</Typography>}
-                            {correct && <Typography variant="h6">Você acertou!</Typography>}
-                            <Button variant="contained" onClick={handleNextQuestion}>Próximo</Button>
+                        <Box>
+                            {exercise.img && (
+                                <img src={exercise.img} alt="Imagem" width={200} height="auto" />
+                            )}
+                            {exercise.audio && (
+                                <Box sx={{ position: 'relative', zIndex: 2 }}>
+                                    <Button sx={{ position: 'relative', zIndex: 2 }} onClick={() => playAudio(1)}>Play Normal</Button>
+                                    <Button sx={{ position: 'relative', zIndex: 2 }} onClick={() => playAudio(1.5)}>Play 1.5x</Button>
+                                    {audioPlaying && (
+                                        <audio controls>
+                                            <source src={exercise.audio} type="audio/mpeg" />
+                                            Your browser does not support the audio element.
+                                        </audio>
+                                    )}
+                                </Box>
+                            )}
+                            <Button sx={{zIndex: 2}} onClick={() => router.push('/?menu=exercise')}>Go Back</Button>
+                            <Typography>{language}</Typography>
+                            <Typography>{module}</Typography>
+                            <ExerciseWords item={exercise} onAnswer={handleAnswer} />
                         </Box>
-                    )}
-                    <Box sx={{ position: 'absolute', top: 0, left: 0, width: '90%', p: 2}}>
-                        <Typography variant="h6" align="center">Progresso: {indice + 1}/{exercises.length}</Typography>
-                        <Typography variant="h6" align="center">Vidas: {lives}</Typography>
+                        {(error || correct) && (
+                            <Box
+                                sx={{
+                                    position: 'absolute',
+                                    bottom: 0,
+                                    left: 0,
+                                    width: '98.7%',
+                                    backgroundColor: error ? 'red' : 'green',
+                                    color: 'white',
+                                    textAlign: 'center',
+                                    padding: '10px',
+                                    zIndex: 1,
+                                    margin: 'auto'
+                                }}
+                            >
+                                {error && <Typography variant="h6">Você errou! A resposta certa é {exercise.correct}</Typography>}
+                                {correct && <Typography variant="h6">Você acertou!</Typography>}
+                                <Button variant="contained" onClick={handleNextQuestion}>Próximo</Button>
+                            </Box>
+                        )}
+                        <Box sx={{ position: 'absolute', top: 0, left: 0, width: '90%', p: 2}}>
+                            <Typography variant="h6" align="center">Progresso: {indice + 1}/{exercises.length}</Typography>
+                            <Typography variant="h6" align="center">Vidas: {lives}</Typography>
+                            <Typography variant="h6" align="center">Tempo decorrido: {formatTime(timer)}</Typography>
+                        </Box>
                     </Box>
-                </Box>
-            )}
+                )}
+            </Box>
         </Box>
-    </Box>
     )
 }
