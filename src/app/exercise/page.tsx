@@ -2,6 +2,7 @@
 import EndingScreen from "@/components/ending/page";
 import ExerciseWords from "@/components/exercise/words";
 import OpeningScreen from "@/components/opening/page";
+import TextExercise from "@/components/textExercise/page";
 import { Box, Button, Typography, CircularProgress } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -65,7 +66,6 @@ export default function Exercise({ params, searchParams }: PageProps) {
             audio: 'https://airbridge.com.br/audios/Pardon.mp3'
         },
     ])
-
     const [error, setError] = useState(false)
     const [correct, setCorrect] = useState(false)
     const [lives, setLives] = useState(3)
@@ -187,6 +187,7 @@ export default function Exercise({ params, searchParams }: PageProps) {
                             <Typography>{language}</Typography>
                             <Typography>{module}</Typography>
                             <ExerciseWords item={exercise} onAnswer={handleAnswer} />
+                            <TextExercise correctAnswer={exercise.correct[0]} onAnswer={handleAnswer} />
                         </Box>
                         {(error || correct) && (
                             <Box
