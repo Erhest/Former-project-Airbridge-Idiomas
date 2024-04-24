@@ -65,6 +65,13 @@ export default function Exercise({ params, searchParams }: PageProps) {
             img: null,
             audio: 'https://airbridge.com.br/audios/Pardon.mp3'
         },
+        {
+            title: 'Ouça o áudio e selecione a palavra dita correta',
+            words: ['Pardon', 'test', 'ball', 'doll', 'pen'],
+            correct: ['Pardon'],
+            img: null,
+            audio: 'https://airbridge.com.br/audios/Pardon.mp3'
+        },
     ])
     const [error, setError] = useState(false)
     const [correct, setCorrect] = useState(false)
