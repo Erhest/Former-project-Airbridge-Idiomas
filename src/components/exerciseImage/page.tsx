@@ -2,44 +2,60 @@ import { Box, Typography, TextField, Button, List, ListItem, ListItemText } from
 import { useState, useEffect } from "react";
 
 interface ImageTextExerciseProps {
-    imageUrl: string;
+    imageUrl: string
     correctAnswers: string[]
+    onNext: () => void
 }
 
-const ImageTextExercise: React.FC<ImageTextExerciseProps> = ({ imageUrl, correctAnswers }) => {
+const ImageTextExercise: React.FC<ImageTextExerciseProps> = ({ imageUrl, correctAnswers, onNext }) => {
     const [userAnswer, setUserAnswer] = useState('')
-    const [submittedAnswers, setSubmittedAnswers] = useState<string[]>([])
     const [correctItems, setCorrectItems] = useState<string[]>([])
     const [incorrectItems, setIncorrectItems] = useState<string[]>([])
     const [timer, setTimer] = useState(0)
+    const [showCongrats, setShowCongrats] = useState(false)
 
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        setUserAnswer(event.target.value)
+        setUserAnswer(event.target.value.toLowerCase().trim())
     }
 
     const handleSubmit = () => {
-        setSubmittedAnswers([...submittedAnswers, userAnswer.toLowerCase().trim()])
-        setUserAnswer('')
+        if (correctAnswers.includes(userAnswer)) {
+            setCorrectItems([...correctItems, userAnswer])
+            setUserAnswer('')
+        } else {
+            setIncorrectItems([...incorrectItems, userAnswer])
+            setUserAnswer('')
+        }
+    }
+
+    const handleKeyPress = (event: React.KeyboardEvent<HTMLDivElement>) => {
+        if (event.key === 'Enter') {
+            handleSubmit()
+        }
     }
 
     useEffect(() => {
-        const timerInterval = setInterval(() => {
+        const intervalId = setInterval(() => {
             setTimer(prevTimer => prevTimer + 1)
         }, 1000)
 
-        return () => clearInterval(timerInterval)
+        return () => {
+            clearInterval(intervalId)
+        }
     }, [])
 
     useEffect(() => {
-        const correct = correctAnswers.every(answer => submittedAnswers.includes(answer.toLowerCase().trim()))
-        if (correct) {
-            setCorrectItems([...correctItems, ...correctAnswers])
-            setSubmittedAnswers([])
-        } else if (submittedAnswers.length > 0) {
-            setIncorrectItems([...incorrectItems, ...submittedAnswers])
-            setSubmittedAnswers([])
+        if (correctItems.length === correctAnswers.length) {
+            setShowCongrats(true)
         }
-    }, [submittedAnswers]);
+    }, [correctItems, correctAnswers]);
+
+    const handleRestart = () => {
+        setCorrectItems([])
+        setIncorrectItems([])
+        setTimer(0)
+        setShowCongrats(false)
+    }
 
     return (
         <Box>
@@ -54,6 +70,7 @@ const ImageTextExercise: React.FC<ImageTextExerciseProps> = ({ imageUrl, correct
                     fullWidth
                     value={userAnswer}
                     onChange={handleChange}
+                    onKeyPress={handleKeyPress}
                 />
                 <Button variant="contained" onClick={handleSubmit}>Enviar</Button>
             </Box>
@@ -76,6 +93,26 @@ const ImageTextExercise: React.FC<ImageTextExerciseProps> = ({ imageUrl, correct
                 </List>
             </Box>
             <Typography variant="h5">Tempo decorrido: {timer} segundos</Typography>
+            {showCongrats && (
+                 <Box
+                 sx={{
+                     position: 'absolute',
+                     top: '50%',
+                     left: '50%',
+                     transform: 'translate(-50%, -50%)',
+                     backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                     color: 'white',
+                     padding: '20px',
+                     textAlign: 'center'
+                 }}
+             >
+                 <Typography variant="h4">Parabéns! Você acertou tudo!</Typography>
+                 <Typography variant="h5">Quantidade de erros: {incorrectItems.length}</Typography>
+                 <Typography variant="h5">Tempo decorrido: {timer} segundos</Typography>
+                 <Button variant="contained" onClick={handleRestart}>Reiniciar</Button>
+                 <Button variant="contained" onClick={onNext}>Próximo Exercício</Button>
+             </Box>
+            )}
         </Box>
     )
 }
