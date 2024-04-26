@@ -1,10 +1,11 @@
 "use client"
-import { Box, Typography } from "@mui/material";
+import { Box, Button, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
-import ImageTextExercise from "../exerciseImage/page";
+import { useRouter } from "next/navigation";
 
 export default function Challenge(props: Object) {
     // const { challenge } = props
+    const router = useRouter()
     useEffect(() => {
         httpRequest()
 
@@ -13,14 +14,10 @@ export default function Challenge(props: Object) {
     const httpRequest = async () => {
 
     }
-    
+
     return (
         <Box>
-            <Typography>challenge</Typography>
-            <ImageTextExercise
-                imageUrl="https://airbridge.com.br/img/item1.jpg"
-                correctAnswers={['cama', 'mesa', 'cadeira']}
-            />
+            <Button onClick={() => router.push('/challenge/?lang=en')}>Daily challenge</Button>
         </Box>
     )
 }

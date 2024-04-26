@@ -38,17 +38,20 @@ const ImageTextExercise: React.FC<ImageTextExerciseProps> = ({ imageUrl, correct
         const intervalId = setInterval(() => {
             setTimer(prevTimer => prevTimer + 1)
         }, 1000)
-
+        
+        if (correctItems.length === correctAnswers.length) {
+            setShowCongrats(true)
+            return clearInterval(intervalId)
+        }
         return () => {
             clearInterval(intervalId)
         }
-    }, [])
+    }, [correctItems, correctAnswers])
 
-    useEffect(() => {
-        if (correctItems.length === correctAnswers.length) {
-            setShowCongrats(true)
-        }
-    }, [correctItems, correctAnswers]);
+    const handleNext = () => {
+        handleRestart()
+        onNext()
+    }
 
     const handleRestart = () => {
         setCorrectItems([])
@@ -110,7 +113,7 @@ const ImageTextExercise: React.FC<ImageTextExerciseProps> = ({ imageUrl, correct
                  <Typography variant="h5">Quantidade de erros: {incorrectItems.length}</Typography>
                  <Typography variant="h5">Tempo decorrido: {timer} segundos</Typography>
                  <Button variant="contained" onClick={handleRestart}>Reiniciar</Button>
-                 <Button variant="contained" onClick={onNext}>Próximo Exercício</Button>
+                 <Button variant="contained" onClick={handleNext}>Próximo Exercício</Button>
              </Box>
             )}
         </Box>

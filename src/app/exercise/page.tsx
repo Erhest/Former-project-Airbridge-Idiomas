@@ -126,7 +126,7 @@ export default function Exercise({ params, searchParams }: PageProps) {
             setError(true)
             setLives(lives - 1)
             if (lives === 1) {
-                router.push('/?menu=main')
+                router.push('/?menu=1')
             }
         }
     }
@@ -190,7 +190,7 @@ export default function Exercise({ params, searchParams }: PageProps) {
                                     )}
                                 </Box>
                             )}
-                            <Button sx={{zIndex: 2}} onClick={() => router.push('/?menu=exercise')}>Go Back</Button>
+                            <Button sx={{zIndex: 2}} onClick={() => router.push('/?menu=1')}>Go Back</Button>
                             <Typography>{language}</Typography>
                             <Typography>{module}</Typography>
                             <ExerciseWords item={exercise} onAnswer={handleAnswer} />

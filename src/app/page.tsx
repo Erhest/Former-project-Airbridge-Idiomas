@@ -28,8 +28,12 @@ export default function Home({ params, searchParams }: PageProps) {
   const router = useRouter()
   const { menu } = searchParams
   const [user, setUser] = useState(true)
-  const [page, setPage] = useState(indexMenu.indexOf(menu) || 2)
-  router.replace('/');
+  const [page, setPage] = useState(menu ||  2)
+  
+  if(page != -1)
+    router.replace('/');
+  else
+    setPage(0)
 
   if (!user)
     return <Login />
