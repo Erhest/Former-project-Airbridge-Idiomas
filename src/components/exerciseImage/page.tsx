@@ -112,8 +112,9 @@ const ImageTextExercise: React.FC<ImageTextExerciseProps> = ({ imageUrl, correct
                  <Typography variant="h4">Parabéns! Você acertou tudo!</Typography>
                  <Typography variant="h5">Quantidade de erros: {incorrectItems.length}</Typography>
                  <Typography variant="h5">Tempo decorrido: {timer} segundos</Typography>
-                 <Button variant="contained" onClick={handleRestart}>Reiniciar</Button>
-                 <Button variant="contained" onClick={handleNext}>Próximo Exercício</Button>
+                 {/* <Button variant="contained" onClick={handleRestart}>Continuar</Button>  */}
+                 <Button variant="contained" onClick={handleNext}>Voltar a página inicial</Button>
+                 {/* lista única e só muda cor de acerto e erro, se digitar mesma resposta não deixa comitar, texto em branco ou espaço  */}
              </Box>
             )}
         </Box>

@@ -15,6 +15,7 @@ interface Item {
     correct: string[]
     img?: string | null
     audio?: string | null
+    type: 1 | 2
 }
 
 interface ExerciseProps {
@@ -29,48 +30,54 @@ export default function Exercise({ params, searchParams }: PageProps) {
     const router = useRouter()
     const { language, module } = searchParams
     const [indice, setIndice] = useState(0)
-    const [exercises, setExercises] = useState([
+    const [exercises, setExercises] = useState<Item[]>([
         {
             title: 'Carro',
             words: ['bike', 'motor', 'house', 'test', 'car'],
             correct: ['car'],
             img: null,
-            audio: null 
+            audio: null,
+            type: 1,
         },
         {
             title: 'Casa',
             words: ['bike', 'motor', 'house', 'test', 'car'],
             correct: ['house'],
             img: null,
-            audio: null
+            audio: null,
+            type: 2,
         },
         {
             title: 'Moto',
             words: ['bike', 'motor', 'house', 'test', 'car'],
             correct: ['bike'],
             img: null,
-            audio: null
+            audio: null,
+            type: 2,
         },
         {
             title: 'Veja a imagem e escolha a opção que melhor descreve ela',
             words: ['soccer', 'tv', 'guitar', 'brain', 'test'],
             correct: ['soccer'],
             img: 'https://airbridge.com.br/img/item1.jpg',
-            audio: null
+            audio: null,
+            type: 1,
         },
         {
             title: 'Ouça o áudio e selecione a palavra dita correta',
             words: ['Pardon', 'test', 'ball', 'doll', 'pen'],
-            correct: ['Pardon'],
+            correct: ['pardon'],
             img: null,
-            audio: 'https://airbridge.com.br/audios/Pardon.mp3'
+            audio: 'https://airbridge.com.br/audios/Pardon.mp3',
+            type: 2,
         },
         {
             title: 'Ouça o áudio e selecione a palavra dita correta',
             words: ['Pardon', 'test', 'ball', 'doll', 'pen'],
-            correct: ['Pardon'],
+            correct: ['pardon'],
             img: null,
-            audio: 'https://airbridge.com.br/audios/Pardon.mp3'
+            audio: 'https://airbridge.com.br/audios/Pardon.mp3',
+            type: 2,
         },
     ])
     const [error, setError] = useState(false)
@@ -110,6 +117,12 @@ export default function Exercise({ params, searchParams }: PageProps) {
     const handleVideo = () => {
         router.push("../video/page")
     }
+
+    // const handleKeyPress = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    //     if (event.key === 'Enter') {
+    //         handleSubmit()
+    //     }
+    // }
 
     const handleNextQuestion = () => {
         if (indice < exercises.length - 1) {
@@ -193,8 +206,14 @@ export default function Exercise({ params, searchParams }: PageProps) {
                             <Button sx={{zIndex: 2}} onClick={() => router.push('/?menu=1')}>Go Back</Button>
                             <Typography>{language}</Typography>
                             <Typography>{module}</Typography>
-                            <ExerciseWords item={exercise} onAnswer={handleAnswer} />
-                            <TextExercise correctAnswer={exercise.correct[0]} onAnswer={handleAnswer} />
+                            {exercise.type === 1 ? (
+                                <ExerciseWords item={exercise} onAnswer={handleAnswer} />
+                            ) : (
+                                <>
+                                    <Typography>{exercise.title}</Typography>
+                                    <TextExercise correctAnswer={exercise.correct[0]} onAnswer={handleAnswer} />
+                                </>
+                            )}
                         </Box>
                         {(error || correct) && (
                             <Box

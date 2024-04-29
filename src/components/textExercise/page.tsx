@@ -2,7 +2,7 @@ import { Box, Typography, TextField, Button, CircularProgress } from "@mui/mater
 import { useState } from "react";
 
 interface TextExerciseProps {
-    correctAnswer: string
+    correctAnswer: string;
     onAnswer: (answer: string) => void
 }
 
@@ -10,13 +10,21 @@ const TextExercise: React.FC<TextExerciseProps> = ({ correctAnswer, onAnswer }) 
     const [userAnswer, setUserAnswer] = useState('')
 
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        setUserAnswer(event.target.value)
-    };
+        setUserAnswer(event.target.value.trim());
+    }
 
     const handleSubmit = () => {
-        onAnswer(userAnswer)
-        setUserAnswer('')
-    };
+        if (userAnswer.trim() !== '') {
+            onAnswer(userAnswer)
+            setUserAnswer('')
+        }
+    }
+
+    const handleKeyPress = (event: React.KeyboardEvent<HTMLInputElement>) => {
+        if (event.key === 'Enter') {
+            handleSubmit()
+        }
+    }
 
     return (
         <Box>
@@ -28,6 +36,8 @@ const TextExercise: React.FC<TextExerciseProps> = ({ correctAnswer, onAnswer }) 
                 fullWidth
                 value={userAnswer}
                 onChange={handleChange}
+                onKeyPress={handleKeyPress}
+                inputProps={{ style: { textTransform: 'none' } }} 
             />
             <Button variant="contained" onClick={handleSubmit}>Enviar</Button>
         </Box>

@@ -20,8 +20,8 @@ const OpeningScreen: React.FC<OpeningScreenProps> = ({ onContinue, onBook, onVid
                 <Button onClick={onVideo} variant="contained">Vídeo</Button>
             </Box>
         </Box>
-    );
-};
+    )
+}
 
 export default OpeningScreen;
  
