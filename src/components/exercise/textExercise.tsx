@@ -1,4 +1,4 @@
-import { Box, Typography, TextField, Button, CircularProgress } from "@mui/material";
+import { Box, Typography, TextField, Button } from "@mui/material";
 import { useState } from "react";
 
 interface TextExerciseProps {

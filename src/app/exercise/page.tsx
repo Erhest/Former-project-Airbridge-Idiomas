@@ -2,8 +2,8 @@
 import EndingScreen from "@/components/ending/page";
 import ExerciseWords from "@/components/exercise/words";
 import OpeningScreen from "@/components/opening/page";
-import TextExercise from "@/components/textExercise/page";
-import { Box, Button, Typography, CircularProgress } from "@mui/material";
+import TextExercise from "@/components/exercise/textExercise";
+import { Box, Button, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -182,7 +182,8 @@ export default function Exercise({ params, searchParams }: PageProps) {
         <Box>
             <Box>
                 {showOpeningScreen ? (
-                    <OpeningScreen onContinue={handleContinue} onBook={handleBook} onVideo={handleVideo} />
+                    <OpeningScreen onContinue={handleContinue} onBook={handleBook} onVideo={handleVideo} options={[1, 2 ,3]} />
+
                 ) : showEndingScreen ? (
                     <EndingScreen onRestart={handleRestart} />
                 ) : (

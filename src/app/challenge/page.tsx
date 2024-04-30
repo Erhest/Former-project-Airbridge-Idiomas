@@ -1,9 +1,9 @@
 "use client"
 import EndingScreen from "@/components/ending/page";
 import ExerciseWords from "@/components/exercise/words";
-import ImageTextExercise from "@/components/exerciseImage/page";
+import ImageTextExercise from "@/components/exercise/page";
 import OpeningScreen from "@/components/opening/page";
-import TextExercise from "@/components/textExercise/page";
+import TextExercise from "@/components/exercise/textExercise";
 import { Box, Button, Typography, CircularProgress } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";

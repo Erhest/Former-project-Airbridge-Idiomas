@@ -1,0 +1,120 @@
+import { Box, Typography, TextField, Button, List, ListItem, ListItemText } from "@mui/material";
+import { useState, useEffect } from "react";
+
+interface ImageTextExerciseProps {
+    imageUrl: string
+    correctAnswers: string[]
+    onNext: () => void
+}
+
+const ImageTextExercise: React.FC<ImageTextExerciseProps> = ({ imageUrl, correctAnswers, onNext }) => {
+    const [userAnswer, setUserAnswer] = useState('')
+    const [items, setItems] = useState<{ text: string, correct: boolean }[]>([])
+    const [timer, setTimer] = useState(0)
+    const [showCongrats, setShowCongrats] = useState(false)
+    const [attempts, setAttempts] = useState(0)
+
+    const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        setUserAnswer(event.target.value.trim())
+    }
+
+    const handleSubmit = () => {
+        if (!userAnswer.trim() || items.some(item => item.text.toLowerCase() === userAnswer.toLowerCase())) {
+            setUserAnswer('')
+            return
+        }
+
+        const isCorrect = correctAnswers.includes(userAnswer.toLowerCase())
+        setItems(prevItems => [...prevItems, { text: userAnswer, correct: isCorrect }])
+        setUserAnswer('')
+        setAttempts(prevAttempts => prevAttempts + 1)
+    }
+
+    const handleKeyPress = (event: React.KeyboardEvent<HTMLDivElement>) => {
+        if (event.key === 'Enter') {
+            handleSubmit()
+        }
+    }
+
+    useEffect(() => {
+        const intervalId = setInterval(() => {
+            setTimer(prevTimer => prevTimer + 1)
+        }, 1000)
+        
+        const allCorrect = items.every(item => item.correct)
+        const allAnswered = items.length === correctAnswers.length
+
+        if (allCorrect && allAnswered) {
+            setShowCongrats(true)
+            clearInterval(intervalId);
+        }
+
+        return () => {
+            clearInterval(intervalId)
+        }
+    }, [items, correctAnswers])
+
+    const handleNext = () => {
+        handleRestart()
+        onNext()
+    }
+
+    const handleRestart = () => {
+        setItems([])
+        setTimer(0)
+        setShowCongrats(false)
+        setAttempts(0)
+    }
+
+    return (
+        <Box>
+            <Box>
+                <img src={imageUrl} alt="Imagem" width={200} height="auto" />
+            </Box>
+            <Box>
+                <TextField
+                    id="user-answer"
+                    label="Resposta"
+                    variant="outlined"
+                    fullWidth
+                    value={userAnswer}
+                    onChange={handleChange}
+                    onKeyPress={handleKeyPress}
+                />
+                <Button variant="contained" onClick={handleSubmit}>Enviar</Button>
+            </Box>
+            <Box>
+                <Typography variant="h5">Respostas:</Typography>
+                <List>
+                    {items.map((item, index) => (
+                        <ListItem key={index} sx={{ color: item.correct ? 'green' : 'red' }}>
+                            <ListItemText primary={item.text} />
+                        </ListItem>
+                    ))}
+                </List>
+            </Box>
+            <Typography variant="h5">Tentativas: {attempts}</Typography>
+            <Typography variant="h5">Tempo decorrido: {timer} segundos</Typography>
+            {showCongrats && (
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        top: '50%',
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)',
+                        backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                        color: 'white',
+                        padding: '20px',
+                        textAlign: 'center'
+                    }}
+                >
+                    <Typography variant="h4">Parabéns! Você acertou tudo!</Typography>
+                    <Typography variant="h5">Tempo decorrido: {timer} segundos</Typography>
+                    <Button variant="contained" onClick={handleNext}>Voltar a página inicial</Button>
+                </Box>
+            )}
+        </Box>
+    )
+}
+
+export default ImageTextExercise
