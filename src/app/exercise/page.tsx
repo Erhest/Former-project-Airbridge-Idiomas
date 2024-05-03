@@ -88,6 +88,7 @@ export default function Exercise({ params, searchParams }: PageProps) {
     const [audioPlaying, setAudioPlaying] = useState(false)
     const [playbackRate, setPlaybackRate] = useState(1)
     const [timer, setTimer] = useState(0)
+    const [selectedOption, setSelectedOption] = useState<string | null>(null)
 
     const exercise = exercises[indice]
 

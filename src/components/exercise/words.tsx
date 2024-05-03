@@ -3,21 +3,21 @@ import { Box, Button, Typography } from "@mui/material";
 
 interface Item {
     title: string;
-    words: string[];
-    correct: string[];
+    words: string[]
+    correct: string[]
 }
 
 interface ExerciseWordsProps {
     item: Item | null
-    onAnswer : (answer: string) => void
+    onAnswer: (answer: string) => void
 }
 
 const ExerciseWords: React.FC<ExerciseWordsProps> = ({ item, onAnswer }) => {
     const [disabled, setDisabled] = useState(false)
-    
+    const [selectedOption, setSelectedOption] = useState<string | null>(null)
+
     const handleAnswer = (answer: string) => {
-        setDisabled(true)
-        onAnswer(answer)
+        setSelectedOption(answer)
     }
 
     useEffect(() => {
@@ -29,19 +29,32 @@ const ExerciseWords: React.FC<ExerciseWordsProps> = ({ item, onAnswer }) => {
             <Typography align="center">{item?.title}</Typography>
             <Box
                 sx={{
-                    display: 'flex', flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center', gap: 2,
-                    overflowX: 'hidden'
+                    display: "flex",
+                    flexDirection: "row",
+                    justifyContent: "space-evenly",
+                    alignItems: "center",
+                    gap: 2,
+                    overflowX: "hidden",
                 }}
             >
                 {item?.words.map((word, i) => (
                     <Button
                         key={i}
-                        disabled={disabled}
+                        disabled={disabled || selectedOption !== null}
                         onClick={() => handleAnswer(word)}
                     >
                         {word}
                     </Button>
                 ))}
+            </Box>
+            <Box sx={{ mt: 2 }}>
+                <Button
+                    variant="contained"
+                    disabled={!selectedOption}
+                    onClick={() => onAnswer(selectedOption || "")}
+                >
+                    Responder
+                </Button>
             </Box>
         </Box>
     )
