@@ -179,6 +179,10 @@ export default function Exercise({ params, searchParams }: PageProps) {
         setIndice(0);
     }
 
+    const handleHome = () => {
+        router.push("/");
+    }
+
     return (
         <Box>
             <Box>
@@ -186,7 +190,7 @@ export default function Exercise({ params, searchParams }: PageProps) {
                     <OpeningScreen onContinue={handleContinue} onBook={handleBook} onVideo={handleVideo} options={[1, 2 ,3]} />
 
                 ) : showEndingScreen ? (
-                    <EndingScreen onRestart={handleRestart} />
+                    <EndingScreen onRestart={handleHome} />
                 ) : (
                     <Box>
                         <Box>

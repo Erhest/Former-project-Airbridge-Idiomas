@@ -47,7 +47,7 @@ const ExerciseWords: React.FC<ExerciseWordsProps> = ({ item, onAnswer }) => {
                     </Button>
                 ))}
             </Box>
-            <Box sx={{ mt: 2 }}>
+            <Box sx={{ position: "absolute", bottom: 0, left: 0, width: "97.8%", p: 2, backgroundColor: "white", borderTop: "1px solid #ccc" }}>
                 <Button
                     variant="contained"
                     disabled={!selectedOption}

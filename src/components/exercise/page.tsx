@@ -14,6 +14,9 @@ const ImageTextExercise: React.FC<ImageTextExerciseProps> = ({ imageUrl, correct
     const [showCongrats, setShowCongrats] = useState(false)
     const [attempts, setAttempts] = useState(0)
 
+    // possível criar array possivelemente, só quando acerta as 3 em seuquencia que da como certo
+
+
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         setUserAnswer(event.target.value.trim())
     }
@@ -108,7 +111,7 @@ const ImageTextExercise: React.FC<ImageTextExerciseProps> = ({ imageUrl, correct
                         textAlign: 'center'
                     }}
                 >
-                    <Typography variant="h4">Parabéns! Você acertou tudo!</Typography>
+                    <Typography variant="h4">Parabéns!</Typography>
                     <Typography variant="h5">Tempo decorrido: {timer} segundos</Typography>
                     <Button variant="contained" onClick={handleNext}>Voltar a página inicial</Button>
                 </Box>
