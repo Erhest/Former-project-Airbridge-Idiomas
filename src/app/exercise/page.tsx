@@ -190,7 +190,7 @@ export default function Exercise({ params, searchParams }: PageProps) {
                     <OpeningScreen onContinue={handleContinue} onBook={handleBook} onVideo={handleVideo} options={[1, 2 ,3]} />
 
                 ) : showEndingScreen ? (
-                    <EndingScreen onRestart={handleHome} />
+                    <EndingScreen onRestart={handleHome} timer={timer} lives={lives} />
                 ) : (
                     <Box>
                         <Box>
