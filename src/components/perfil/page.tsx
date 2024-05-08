@@ -1,6 +1,7 @@
 "use client"
 import { Box, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
+import Account from "../account/page";
 
 export default function Perfil(props: Object) {
     // const { Perfil } = props
@@ -15,7 +16,8 @@ export default function Perfil(props: Object) {
     
     return (
         <Box>
-            <Typography>Perfil</Typography>
+            <Typography>Login</Typography>
+            <Account />
         </Box>
     );
 }
