@@ -3,7 +3,7 @@ import EndingScreen from "@/components/ending/page";
 import ExerciseWords from "@/components/exercise/words";
 import OpeningScreen from "@/components/opening/page";
 import TextExercise from "@/components/exercise/textExercise";
-import { Box, Button, Typography } from "@mui/material";
+import { Box, Button, Typography, Snackbar } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -89,8 +89,56 @@ export default function Exercise({ params, searchParams }: PageProps) {
     const [playbackRate, setPlaybackRate] = useState(1)
     const [timer, setTimer] = useState(0)
     const [selectedOption, setSelectedOption] = useState<string | null>(null)
+    const [inputValue, setInputValue] = useState("")
+    const [translation, setTranslation] = useState("")
+    const [snackbarOpen, setSnackbarOpen] = useState(false)
+    const [dictionary, setDictionary] = useState<{ [key: string]: string }>({})
 
     const exercise = exercises[indice]
+
+    const addWordToDictionary = (word: string, translation: string) => {
+        // Aqui você pode adicionar a lógica para adicionar a palavra ao dicionário
+    }
+
+    const wordsToAdd: string[] = exercises.reduce((accumulator: string[], exercise: Item) => {
+        return [...accumulator, ...exercise.words]
+    }, []).filter((word, index, self) => self.indexOf(word) === index)
+
+    wordsToAdd.forEach((word: string) => {
+        // Verifique se a palavra já existe no dicionário antes de adicioná-la
+        if (!dictionary[word]) {
+            dictionary[word] = "" // Aqui você pode definir a tradução como vazia
+        }
+    })
+
+    useEffect(() => {
+        const fetchData = async (exercise?: string) => {
+            try {
+                // Aqui você pode buscar os dados do exercício do servidor
+                // Substitua a chamada fetch abaixo pela chamada à sua API
+                const response = await fetch('/api/exercises');
+                const data = await response.json();
+                setExercises(data);
+                
+                // Construa o dicionário com base nos dados do exercício
+                const newDictionary: { [key: string]: string } = {};
+                data.forEach(exercise => {
+                    exercise.words.forEach(word => {
+                        if (!newDictionary[word]) {
+                            newDictionary[word] = "";
+                        }
+                    });
+                });
+                setDictionary(newDictionary);
+            } catch (error) {
+                console.error('Erro ao buscar dados do exercício:', error);
+            }
+        };
+        
+        fetchData();
+    }, [])
+
+    setDictionary(dictionary)
 
     useEffect(() => {
         setError(false)
@@ -174,6 +222,39 @@ export default function Exercise({ params, searchParams }: PageProps) {
         setAudioPlaying(true)
     }
 
+    const handleSnackbarClose = () => {
+        setSnackbarOpen(false);
+    }
+
+    const handleSubmit = () => {
+        const normalizedInput = removeAcento(inputValue);
+        const translation = ""; // Aqui você pode procurar a tradução no dicionário
+        if (translation) {
+            setTranslation(translation);
+        } else {
+            setSnackbarOpen(true);
+        }
+    }
+
+    const removeAcento = (text: string) => {
+        text = text.toLowerCase();
+        text = text.replace(new RegExp('[ÁÀÂÃ]', 'gi'), 'a');
+        text = text.replace(new RegExp('[ÉÈÊ]', 'gi'), 'e');
+        text = text.replace(new RegExp('[ÍÌÎ]', 'gi'), 'i');
+        text = text.replace(new RegExp('[ÓÒÔÕ]', 'gi'), 'o');
+        text = text.replace(new RegExp('[ÚÙÛ]', 'gi'), 'u');
+        text = text.replace(new RegExp('[Ç]', 'gi'), 'c');
+        text = text.replaceAll('.', '');
+        text = text.replaceAll(',', '');
+        text = text.replaceAll('!', '');
+        text = text.replaceAll('?', '');
+        return text.trim();
+    }
+
+    const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        setInputValue(event.target.value);
+    }
+
     const handleRestart = () => {
         setShowEndingScreen(false);
         setIndice(0);
@@ -187,8 +268,7 @@ export default function Exercise({ params, searchParams }: PageProps) {
         <Box>
             <Box>
                 {showOpeningScreen ? (
-                    <OpeningScreen onContinue={handleContinue} onBook={handleBook} onVideo={handleVideo} options={[1, 2 ,3]} />
-
+                    <OpeningScreen onContinue={handleContinue} onBook={handleBook} onVideo={handleVideo} options={[1, 2, 3]} />
                 ) : showEndingScreen ? (
                     <EndingScreen onRestart={handleHome} timer={timer} lives={lives} />
                 ) : (
@@ -209,7 +289,7 @@ export default function Exercise({ params, searchParams }: PageProps) {
                                     )}
                                 </Box>
                             )}
-                            <Button sx={{zIndex: 2}} onClick={() => router.push('/?menu=1')}>Go Back</Button>
+                            <Button sx={{ zIndex: 2 }} onClick={() => router.push('/?menu=1')}>Go Back</Button>
                             <Typography>{language}</Typography>
                             <Typography>{module}</Typography>
                             {exercise.type === 1 ? (
@@ -241,7 +321,7 @@ export default function Exercise({ params, searchParams }: PageProps) {
                                 <Button variant="contained" onClick={handleNextQuestion}>Próximo</Button>
                             </Box>
                         )}
-                        <Box sx={{ position: 'absolute', top: 0, left: 0, width: '90%', p: 2}}>
+                        <Box sx={{ position: 'absolute', top: 0, left: 0, width: '90%', p: 2 }}>
                             <Typography variant="h6" align="center">Progresso: {indice + 1}/{exercises.length}</Typography>
                             <Typography variant="h6" align="center">Vidas: {lives}</Typography>
                             <Typography variant="h6" align="center">Tempo decorrido: {formatTime(timer)}</Typography>
@@ -249,6 +329,16 @@ export default function Exercise({ params, searchParams }: PageProps) {
                     </Box>
                 )}
             </Box>
+            <Snackbar
+                anchorOrigin={{
+                    vertical: 'bottom',
+                    horizontal: 'left',
+                }}
+                open={snackbarOpen}
+                autoHideDuration={6000}
+                onClose={handleSnackbarClose}
+                message="Palavra não encontrada no dicionário"
+            />
         </Box>
     )
 }
