@@ -34,7 +34,7 @@ const DictionaryComponent: React.FC<Props> = ({ dictionary }) => {
     };
 
     return (
-        <div>
+        <>
             <Typography variant="h4" gutterBottom>Meu Dicionário</Typography>
             <List>
                 {dictionary.map(word => (
@@ -50,7 +50,7 @@ const DictionaryComponent: React.FC<Props> = ({ dictionary }) => {
                     </ListItem>
                 ))}
             </List>
-        </div>
+        </>
     )
 }
 

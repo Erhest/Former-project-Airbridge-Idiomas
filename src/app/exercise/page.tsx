@@ -111,34 +111,37 @@ export default function Exercise({ params, searchParams }: PageProps) {
         }
     })
 
-    useEffect(() => {
-        const fetchData = async (exercise?: string) => {
-            try {
-                // Aqui você pode buscar os dados do exercício do servidor
-                // Substitua a chamada fetch abaixo pela chamada à sua API
-                const response = await fetch('/api/exercises');
-                const data = await response.json();
-                setExercises(data);
-                
-                // Construa o dicionário com base nos dados do exercício
-                const newDictionary: { [key: string]: string } = {};
-                data.forEach(exercise => {
-                    exercise.words.forEach(word => {
-                        if (!newDictionary[word]) {
-                            newDictionary[word] = "";
-                        }
-                    });
+    const fetchData = async (exercise?: string) => {
+        try {
+            // Aqui você pode buscar os dados do exercício do servidor
+            // Substitua a chamada fetch abaixo pela chamada à sua API
+            const response = await fetch('@/component/exercises')
+            const data = await response.json()
+            setExercises(data);
+            
+            // Construa o dicionário com base nos dados do exercício
+            const newDictionary: { [key: string]: string } = {}
+            data.forEach(exercise => {
+                exercise.words.forEach(word => {
+                    if (!newDictionary[word]) {
+                        newDictionary[word] = ""
+                    }
                 });
-                setDictionary(newDictionary);
-            } catch (error) {
-                console.error('Erro ao buscar dados do exercício:', error);
-            }
-        };
-        
-        fetchData();
-    }, [])
-
-    setDictionary(dictionary)
+            });
+    
+            // Adicionando as palavras 'bike', 'motor', 'house', 'test', 'car' ao dicionário
+            const defaultWords = ['bike', 'motor', 'house', 'test', 'car'];
+            defaultWords.forEach(word => {
+                if (!newDictionary[word]) {
+                    newDictionary[word] = "" // Aqui você pode definir a tradução como vazia
+                }
+            });
+    
+            setDictionary(newDictionary)
+        } catch (error) {
+            console.error('Erro ao buscar dados do exercício:', error)
+        }
+    }
 
     useEffect(() => {
         setError(false)
@@ -228,7 +231,7 @@ export default function Exercise({ params, searchParams }: PageProps) {
 
     const handleSubmit = () => {
         const normalizedInput = removeAcento(inputValue);
-        const translation = ""; // Aqui você pode procurar a tradução no dicionário
+        const translation = dictionary[normalizedInput];
         if (translation) {
             setTranslation(translation);
         } else {
@@ -337,7 +340,7 @@ export default function Exercise({ params, searchParams }: PageProps) {
                 open={snackbarOpen}
                 autoHideDuration={6000}
                 onClose={handleSnackbarClose}
-                message="Palavra não encontrada no dicionário"
+                message={`Palavra não encontrada no dicionário: ${translation}`}
             />
         </Box>
     )
