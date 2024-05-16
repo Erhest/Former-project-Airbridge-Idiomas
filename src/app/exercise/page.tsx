@@ -96,10 +96,6 @@ export default function Exercise({ params, searchParams }: PageProps) {
 
     const exercise = exercises[indice]
 
-    const addWordToDictionary = (word: string, translation: string) => {
-        // Aqui você pode adicionar a lógica para adicionar a palavra ao dicionário
-    }
-
     const wordsToAdd: string[] = exercises.reduce((accumulator: string[], exercise: Item) => {
         return [...accumulator, ...exercise.words]
     }, []).filter((word, index, self) => self.indexOf(word) === index)
@@ -126,8 +122,8 @@ export default function Exercise({ params, searchParams }: PageProps) {
                     if (!newDictionary[word]) {
                         newDictionary[word] = ""
                     }
-                });
-            });
+                })
+            })
     
             // Adicionando as palavras 'bike', 'motor', 'house', 'test', 'car' ao dicionário
             const defaultWords = ['bike', 'motor', 'house', 'test', 'car'];
@@ -264,84 +260,112 @@ export default function Exercise({ params, searchParams }: PageProps) {
     }
 
     const handleHome = () => {
-        router.push("/");
-    }
+      router.push("/");
+  }
 
+  const addWordToDictionary = (word: string, translation: string) => {
+    setDictionary(prevDictionary => ({
+        ...prevDictionary,
+        [word]: translation
+    }))
+}
+
+    const translateWord = (word: string) => {
+      const translation = dictionary[word.toLowerCase()];
+      if (translation) {
+          setTranslation(translation);
+      } else {
+          setSnackbarOpen(true);
+      }
+  }    
+
+    const handleWordClick = (word: string) => {
+      translateWord(word); // Traduz a palavra
+      console.log(`Palavra clicada: ${word}`); // Loga a palavra clicada
+      setSnackbarOpen(true); // Exibe o Snackbar
+  }
+
+    console.log()
     return (
+      <Box>
         <Box>
+          {showOpeningScreen ? (
+              <OpeningScreen onContinue={handleContinue} onBook={handleBook} onVideo={handleVideo} options={[1, 2, 3]} />
+          ) : showEndingScreen ? (
+              <EndingScreen onRestart={handleHome} timer={timer} lives={lives} />
+          ) : (
             <Box>
-                {showOpeningScreen ? (
-                    <OpeningScreen onContinue={handleContinue} onBook={handleBook} onVideo={handleVideo} options={[1, 2, 3]} />
-                ) : showEndingScreen ? (
-                    <EndingScreen onRestart={handleHome} timer={timer} lives={lives} />
-                ) : (
-                    <Box>
-                        <Box>
-                            {exercise.img && (
-                                <img src={exercise.img} alt="Imagem" width={200} height="auto" />
-                            )}
-                            {exercise.audio && (
-                                <Box sx={{ position: 'relative', zIndex: 2 }}>
-                                    <Button sx={{ position: 'relative', zIndex: 2 }} onClick={() => playAudio(1)}>Play Normal</Button>
-                                    <Button sx={{ position: 'relative', zIndex: 2 }} onClick={() => playAudio(1.5)}>Play 1.5x</Button>
-                                    {audioPlaying && (
-                                        <audio controls>
-                                            <source src={exercise.audio} type="audio/mpeg" />
-                                            Your browser does not support the audio element.
-                                        </audio>
-                                    )}
-                                </Box>
-                            )}
-                            <Button sx={{ zIndex: 2 }} onClick={() => router.push('/?menu=1')}>Go Back</Button>
-                            <Typography>{language}</Typography>
-                            <Typography>{module}</Typography>
-                            {exercise.type === 1 ? (
-                                <ExerciseWords item={exercise} onAnswer={handleAnswer} />
-                            ) : (
-                                <>
-                                    <Typography>{exercise.title}</Typography>
-                                    <TextExercise correctAnswer={exercise.correct[0]} onAnswer={handleAnswer} />
-                                </>
-                            )}
-                        </Box>
-                        {(error || correct) && (
-                            <Box
-                                sx={{
-                                    position: 'absolute',
-                                    bottom: 0,
-                                    left: 0,
-                                    width: '98.7%',
-                                    backgroundColor: error ? 'red' : 'green',
-                                    color: 'white',
-                                    textAlign: 'center',
-                                    padding: '10px',
-                                    zIndex: 1,
-                                    margin: 'auto'
-                                }}
-                            >
-                                {error && <Typography variant="h6">Você errou! A resposta certa é {exercise.correct}</Typography>}
-                                {correct && <Typography variant="h6">Você acertou!</Typography>}
-                                <Button variant="contained" onClick={handleNextQuestion}>Próximo</Button>
-                            </Box>
+              <Box>
+                {exercise.img && (
+                    <img src={exercise.img} alt="Imagem" width={200} height="auto" />
+                )}
+                {exercise.audio && (
+                    <Box sx={{ position: 'relative', zIndex: 2 }}>
+                        <Button sx={{ position: 'relative', zIndex: 2 }} onClick={() => playAudio(1)}>Play Normal</Button>
+                        <Button sx={{ position: 'relative', zIndex: 2 }} onClick={() => playAudio(1.5)}>Play 1.5x</Button>
+                        {audioPlaying && (
+                            <audio controls>
+                                <source src={exercise.audio} type="audio/mpeg" />
+                                Your browser does not support the audio element.
+                            </audio>
                         )}
-                        <Box sx={{ position: 'absolute', top: 0, left: 0, width: '90%', p: 2 }}>
-                            <Typography variant="h6" align="center">Progresso: {indice + 1}/{exercises.length}</Typography>
-                            <Typography variant="h6" align="center">Vidas: {lives}</Typography>
-                            <Typography variant="h6" align="center">Tempo decorrido: {formatTime(timer)}</Typography>
-                        </Box>
                     </Box>
                 )}
+                <Button sx={{ zIndex: 2 }} onClick={() => router.push('/?menu=1')}>Go Back</Button>
+                <Typography>{language}</Typography>
+                <Typography>{module}</Typography>
+                {exercise.type === 1 ? (
+                    <ExerciseWords item={exercise} onAnswer={handleAnswer} />
+                ) : (
+                    <>
+                        <Typography>{exercise.title}</Typography>
+                        <TextExercise correctAnswer={exercise.correct[0]} onAnswer={handleAnswer} />
+                    </>
+                )}
+                <Box>
+                    {exercise.words.map((word, index) => (
+                        <Button key={index} onClick={() => handleWordClick(word)}>{word}</Button>
+                    ))}
+                </Box>
+              </Box>
+              {(error || correct) && (
+                <Box
+                  sx={{
+                      position: 'absolute',
+                      bottom: 0,
+                      left: 0,
+                      width: '98.7%',
+                      backgroundColor: error ? 'red' : 'green',
+                      color: 'white',
+                      textAlign: 'center',
+                      padding: '10px',
+                      zIndex: 1,
+                      margin: 'auto'
+                  }}
+                >
+                  {error && <Typography variant="h6">Você errou! A resposta certa é {exercise.correct}</Typography>}
+                  {correct && <Typography variant="h6">Você acertou!</Typography>}
+                  <Button variant="contained" onClick={handleNextQuestion}>Próximo</Button>
+                </Box>
+              )}
+              <Box sx={{ position: 'absolute', top: 0, left: 0, width: '90%', p: 2 }}>
+                <Typography variant="h6" align="center">Progresso: {indice + 1}/{exercises.length}</Typography>
+                <Typography variant="h6" align="center">Vidas: {lives}</Typography>
+                <Typography variant="h6" align="center">Tempo decorrido: {formatTime(timer)}</Typography>
+              </Box>
             </Box>
-            <Snackbar
-                anchorOrigin={{
-                    vertical: 'bottom',
-                    horizontal: 'left',
-                }}
-                open={snackbarOpen}
-                autoHideDuration={6000}
-                onClose={handleSnackbarClose}
-                message={`Palavra não encontrada no dicionário: ${translation}`}
-            />
+          )}
         </Box>
-    )
+        <Snackbar
+            anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: 'left',
+            }}
+            open={snackbarOpen}
+            autoHideDuration={6000}
+            onClose={handleSnackbarClose}
+            message={`Palavra não encontrada no dicionário: ${translation}`}
+        />
+      </Box>
+  )
 }
