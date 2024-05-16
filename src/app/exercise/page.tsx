@@ -101,191 +101,177 @@ export default function Exercise({ params, searchParams }: PageProps) {
     }, []).filter((word, index, self) => self.indexOf(word) === index)
 
     wordsToAdd.forEach((word: string) => {
-        // Verifique se a palavra já existe no dicionário antes de adicioná-la
-        if (!dictionary[word]) {
-            dictionary[word] = "" // Aqui você pode definir a tradução como vazia
-        }
+      if (!dictionary[word]) {
+          dictionary[word] = "" 
+      }
     })
 
     const fetchData = async (exercise?: string) => {
-        try {
-            // Aqui você pode buscar os dados do exercício do servidor
-            // Substitua a chamada fetch abaixo pela chamada à sua API
-            const response = await fetch('@/component/exercises')
-            const data = await response.json()
-            setExercises(data);
-            
-            // Construa o dicionário com base nos dados do exercício
-            const newDictionary: { [key: string]: string } = {}
-            data.forEach(exercise => {
-                exercise.words.forEach(word => {
-                    if (!newDictionary[word]) {
-                        newDictionary[word] = ""
-                    }
-                })
-            })
+    try {
+      const response = await fetch('@/component/exercises')
+      const data = await response.json()
+      setExercises(data)      
     
-            // Adicionando as palavras 'bike', 'motor', 'house', 'test', 'car' ao dicionário
-            const defaultWords = ['bike', 'motor', 'house', 'test', 'car'];
-            defaultWords.forEach(word => {
-                if (!newDictionary[word]) {
-                    newDictionary[word] = "" // Aqui você pode definir a tradução como vazia
-                }
-            });
+    const newDictionary: { [key: string]: string } = {}
+    data.forEach(exercise => {
+      exercise.words.forEach(word => {
+        if (!newDictionary[word]) {
+            newDictionary[word] = ""
+        }
+      })
+    })
     
-            setDictionary(newDictionary)
-        } catch (error) {
-            console.error('Erro ao buscar dados do exercício:', error)
-        }
-    }
-
-    useEffect(() => {
-        setError(false)
-        setCorrect(false)
-    }, [indice])
-   
-    useEffect(() => {
-        setAudioPlaying(false)
-    }, [indice])
-
-    useEffect(() => {
-        if (exercise.audio) {
-            setAudioPlaying(true)
-        }
-    }, [exercise])
-
-    const handleContinue = () => {
-        setShowOpeningScreen(false)
-    }
-
-    const handleBook = () => {
-        router.push("../book/page")
-    }
-
-    const handleVideo = () => {
-        router.push("../video/page")
-    }
-
-    // const handleKeyPress = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    //     if (event.key === 'Enter') {
-    //         handleSubmit()
-    //     }
-    // }
-
-    const handleNextQuestion = () => {
-        if (indice < exercises.length - 1) {
-            setIndice(indice + 1)
-        } else {
-            setShowEndingScreen(true)
-        }
-    }
-
-    const handleAnswer = (answer: string) => {
-        if (exercise.correct.includes(answer)) {
-            setCorrect(true)
-        } else {
-            setError(true)
-            setLives(lives - 1)
-            if (lives === 1) {
-                router.push('/?menu=1')
-            }
-        }
-    }
-    const formatTime = (seconds: number) => {
-        const minutes = Math.floor(seconds / 60)
-        const remainingSeconds = seconds % 60
-        return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`
-    }
-
-    useEffect(() => {
-        let interval: NodeJS.Timeout
-        if (!showOpeningScreen && !showEndingScreen) {
-            interval = setInterval(() => {
-                setTimer(prevTimer => prevTimer + 1)
-            }, 1000)
-        }
-        return () => clearInterval(interval)
-    }, [showOpeningScreen, showEndingScreen])
-
-    useEffect(() => {
-        if (exercise.audio && audioPlaying) {
-            const audioElement = new Audio(exercise.audio)
-            audioElement.playbackRate = playbackRate
-            audioElement.play()
-            audioElement.addEventListener('ended', () => setAudioPlaying(false))
-        }
-    }, [exercise.audio, audioPlaying, playbackRate])
-
-    const playAudio = (rate: number) => {
-        setPlaybackRate(rate)
-        setAudioPlaying(true)
-    }
-
-    const handleSnackbarClose = () => {
-        setSnackbarOpen(false);
-    }
-
-    const handleSubmit = () => {
-        const normalizedInput = removeAcento(inputValue);
-        const translation = dictionary[normalizedInput];
-        if (translation) {
-            setTranslation(translation);
-        } else {
-            setSnackbarOpen(true);
-        }
-    }
-
-    const removeAcento = (text: string) => {
-        text = text.toLowerCase();
-        text = text.replace(new RegExp('[ÁÀÂÃ]', 'gi'), 'a');
-        text = text.replace(new RegExp('[ÉÈÊ]', 'gi'), 'e');
-        text = text.replace(new RegExp('[ÍÌÎ]', 'gi'), 'i');
-        text = text.replace(new RegExp('[ÓÒÔÕ]', 'gi'), 'o');
-        text = text.replace(new RegExp('[ÚÙÛ]', 'gi'), 'u');
-        text = text.replace(new RegExp('[Ç]', 'gi'), 'c');
-        text = text.replaceAll('.', '');
-        text = text.replaceAll(',', '');
-        text = text.replaceAll('!', '');
-        text = text.replaceAll('?', '');
-        return text.trim();
-    }
-
-    const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        setInputValue(event.target.value);
-    }
-
-    const handleRestart = () => {
-        setShowEndingScreen(false);
-        setIndice(0);
-    }
-
-    const handleHome = () => {
-      router.push("/");
+    const defaultWords = ['bike', 'motor', 'house', 'test', 'car'];
+    defaultWords.forEach(word => {
+      if (!newDictionary[word]) {
+          newDictionary[word] = "" 
+      }
+    })
+    setDictionary(newDictionary)
+  } catch (error) {
+    console.error('Erro ao buscar dados do exercício:', error)
   }
+}
+  useEffect(() => {
+    setError(false)
+    setCorrect(false)
+  }, [indice])
+  
+  useEffect(() => {
+    setAudioPlaying(false)
+  }, [indice])
+
+  useEffect(() => {
+    if (exercise.audio) {
+      setAudioPlaying(true)
+    }
+  }, [exercise])
+
+  const handleContinue = () => {
+    setShowOpeningScreen(false)
+  }
+
+  const handleBook = () => {
+    router.push("../book/page")
+  }
+
+  const handleVideo = () => {
+    router.push("../video/page")
+  }
+
+  const handleNextQuestion = () => {
+    if (indice < exercises.length - 1) {
+      setIndice(indice + 1)
+    } else {
+      setShowEndingScreen(true)
+    }
+  }
+
+  const handleAnswer = (answer: string) => {
+    if (exercise.correct.includes(answer)) {
+      setCorrect(true)
+    } else {
+      setError(true)
+      setLives(lives - 1)
+      if (lives === 1) {
+          router.push('/?menu=1')
+      }
+    }
+  }
+  const formatTime = (seconds: number) => {
+    const minutes = Math.floor(seconds / 60)
+    const remainingSeconds = seconds % 60
+    return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`
+  }
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout
+    if (!showOpeningScreen && !showEndingScreen) {
+      interval = setInterval(() => {
+        setTimer(prevTimer => prevTimer + 1)
+      }, 1000)
+    }
+    return () => clearInterval(interval)
+  }, [showOpeningScreen, showEndingScreen])
+
+  useEffect(() => {
+    if (exercise.audio && audioPlaying) {
+      const audioElement = new Audio(exercise.audio)
+      audioElement.playbackRate = playbackRate
+      audioElement.play()
+      audioElement.addEventListener('ended', () => setAudioPlaying(false))
+    }
+  }, [exercise.audio, audioPlaying, playbackRate])
+
+  const playAudio = (rate: number) => {
+    setPlaybackRate(rate)
+    setAudioPlaying(true)
+  }
+
+  const handleSnackbarClose = () => {
+    setSnackbarOpen(false)
+  }
+
+  const handleSubmit = () => {
+    const normalizedInput = removeAcento(inputValue)
+    const translation = dictionary[normalizedInput]
+    if (translation) {
+        setTranslation(translation)
+    } else {
+        setSnackbarOpen(true)
+    }
+  }
+
+  const removeAcento = (text: string) => {
+    text = text.toLowerCase()
+    text = text.replace(new RegExp('[ÁÀÂÃ]', 'gi'), 'a')
+    text = text.replace(new RegExp('[ÉÈÊ]', 'gi'), 'e')
+    text = text.replace(new RegExp('[ÍÌÎ]', 'gi'), 'i')
+    text = text.replace(new RegExp('[ÓÒÔÕ]', 'gi'), 'o')
+    text = text.replace(new RegExp('[ÚÙÛ]', 'gi'), 'u')
+    text = text.replace(new RegExp('[Ç]', 'gi'), 'c')
+    text = text.replaceAll('.', '')
+    text = text.replaceAll(',', '')
+    text = text.replaceAll('!', '')
+    text = text.replaceAll('?', '')
+    return text.trim()
+  }
+
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setInputValue(event.target.value);
+  }
+
+  const handleRestart = () => {
+    setShowEndingScreen(false);
+    setIndice(0);
+  }
+
+  const handleHome = () => {
+    router.push("/");
+}
 
   const addWordToDictionary = (word: string, translation: string) => {
     setDictionary(prevDictionary => ({
-        ...prevDictionary,
-        [word]: translation
+      ...prevDictionary,
+      [word]: translation
     }))
 }
 
     const translateWord = (word: string) => {
       const translation = dictionary[word.toLowerCase()];
       if (translation) {
-          setTranslation(translation);
+        setTranslation(translation);
       } else {
-          setSnackbarOpen(true);
+        setSnackbarOpen(true);
       }
   }    
 
     const handleWordClick = (word: string) => {
-      translateWord(word); // Traduz a palavra
-      console.log(`Palavra clicada: ${word}`); // Loga a palavra clicada
-      setSnackbarOpen(true); // Exibe o Snackbar
+      translateWord(word) 
+      console.log(`Palavra clicada: ${word}`) 
+      setSnackbarOpen(true) 
   }
 
-    console.log()
     return (
       <Box>
         <Box>
