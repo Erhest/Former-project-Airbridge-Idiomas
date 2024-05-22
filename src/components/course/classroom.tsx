@@ -35,18 +35,20 @@ const Classroom: React.FC<PageProps> = ({ classRoom, goBack }) => {
     return (
         <Box
             sx={{
-                width: { xs: '100%', md: '80%' },
+                width: '100%',
+                maxWidth: '1280px',
                 margin: 'auto',
                 paddingBottom: '100px',
-                paddingX: { xs: '10px', md: '0' },
-                overflowY: 'auto'
+                paddingX: { xs: '16px', sm: '24px', md: '32px' },
+                overflowY: 'auto',
+                boxSizing: 'border-box'
             }}
         >
-            <Box display="flex" justifyContent="space-between" alignItems="center" my={2}>
+            <Box display="flex" justifyContent="space-between" alignItems="center" my={2} flexWrap="wrap">
                 <Typography variant="h4" component="h1">
                     Basic 1
                 </Typography>
-                <Link href="/download/pdf" underline="hover" variant="body2">
+                <Link href="/download/pdf" underline="hover" variant="body2" sx={{ marginTop: { xs: 2, sm: 0 } }}>
                     Download PDF
                 </Link>
             </Box>
@@ -68,18 +70,18 @@ const Classroom: React.FC<PageProps> = ({ classRoom, goBack }) => {
                     </Grid>
                 ))}
             </Grid>
-            <Box display="flex" justifyContent="space-between" alignItems="center" my={4}>
+            <Box display="flex" justifyContent="space-between" alignItems="center" my={4} flexDirection={{ xs: 'column', md: 'row' }}>
                 <Button
                     variant="contained"
                     color="primary"
-                    sx={{ flex: 1, mr: 2 }}
+                    sx={{ width: { xs: '100%', md: 'auto' }, mb: { xs: 2, md: 0 }, mr: { md: 2 } }}
                 >
                     Test
                 </Button>
                 <Button
                     variant="outlined"
                     color="primary"
-                    sx={{ flex: 1 }}
+                    sx={{ width: { xs: '100%', md: 'auto' } }}
                 >
                     Agende aula particular
                 </Button>
@@ -99,6 +101,7 @@ const Classroom: React.FC<PageProps> = ({ classRoom, goBack }) => {
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     referrerPolicy="strict-origin-when-cross-origin"
                     allowFullScreen
+                    style={{ borderRadius: '8px', maxWidth: '100%' }}
                 ></iframe>
             </Box>
         </Box>

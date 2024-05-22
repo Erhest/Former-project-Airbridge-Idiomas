@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Box, Button, Typography } from "@mui/material";
 import Classroom from "./classroom";
-import MeusCursos from "./myCourses"; // Importe o componente MeusCursos
+import MeusCursos from "./myCourses";
 
 interface PageProps {
     level: number | string | undefined;
@@ -9,7 +9,14 @@ interface PageProps {
 }
 
 const Videos: React.FC<PageProps> = ({ level, goBack }) => {
-    const [classroom, setClassroom] = useState<number | null>(null)
+    const [classroom, setClassroom] = useState<number | null>(null);
+    const [videoIndex, setVideoIndex] = useState<number>(0);
+
+    const videos = [
+        "https://www.youtube.com/embed/PqvaEVV_zNg?si=t_rYPv-scLpawiSn",
+        "https://www.youtube.com/embed/another_video_id",
+        "https://www.youtube.com/embed/yet_another_video_id"
+    ] // Lista de URLs de vídeos
 
     useEffect(() => {
         // Aqui você pode chamar a função para fazer a solicitação HTTP
@@ -24,6 +31,14 @@ const Videos: React.FC<PageProps> = ({ level, goBack }) => {
         setClassroom(1)
     }
 
+    const handlePrevious = () => {
+        setVideoIndex((prevIndex) => (prevIndex > 0 ? prevIndex - 1 : prevIndex))
+    }
+
+    const handleNext = () => {
+        setVideoIndex((prevIndex) => (prevIndex < videos.length - 1 ? prevIndex + 1 : prevIndex))
+    }
+
     // Função para a solicitação HTTP, você pode implementá-la conforme necessário
     const httpRequest = async () => {
         // Implementação da solicitação HTTP
@@ -36,26 +51,43 @@ const Videos: React.FC<PageProps> = ({ level, goBack }) => {
     return (
         <Box
             sx={{
-                width: '80%', margin: 'auto', paddingBottom: '100px'
+                width: '90%',
+                margin: 'auto',
+                paddingBottom: '50px',
+                '@media (max-width: 600px)': {
+                    width: '95%',
+                    paddingBottom: '30px',
+                },
             }}
         >
-            <Button onClick={goBack}>Go Back</Button>
-            <Typography>List Videos</Typography>
-            <Typography>Module {level}</Typography>
-            <Button onClick={handleWatchVideo}>Voltar para sala de aula</Button>
-            <Box textAlign="center">
+            <Button onClick={goBack} sx={{ marginBottom: '10px' }}>Go Back</Button>
+            <Typography variant="h5" sx={{ marginBottom: '10px' }}>List Videos</Typography>
+            <Typography variant="h6" sx={{ marginBottom: '20px' }}>Module {level}</Typography>
+            <Button variant="contained" color="primary" onClick={handleWatchVideo} sx={{ marginBottom: '20px' }}>Voltar para sala de aula</Button>
+            <Box textAlign="center" sx={{ marginBottom: '20px' }}>
                 <iframe
                     width="100%"
-                    height="515"
-                    src="https://www.youtube.com/embed/PqvaEVV_zNg?si=t_rYPv-scLpawiSn"
+                    height="315"
+                    src={videos[videoIndex]}
                     title="YouTube video player"
                     frameBorder="0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     referrerPolicy="strict-origin-when-cross-origin"
                     allowFullScreen
+                    style={{ borderRadius: '8px' }}
                 ></iframe>
             </Box>
-            <MeusCursos /> {/* Inclua o componente MeusCursos */}
+            <Box display="flex" justifyContent="space-between" sx={{ marginTop: '20px' }}>
+                <Button variant="contained" color="secondary" onClick={handlePrevious} disabled={videoIndex === 0}>
+                    Anterior
+                </Button>
+                <Button variant="contained" color="secondary" onClick={handleNext} disabled={videoIndex === videos.length - 1}>
+                    Próximo
+                </Button>
+            </Box>
+            <Box sx={{ marginTop: '20px' }}>
+                <MeusCursos /> {/* Inclua o componente MeusCursos */}
+            </Box>
         </Box>
     )
 }

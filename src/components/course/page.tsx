@@ -14,7 +14,7 @@ const Course: React.FC<CourseProps> = (props) => {
 
     useEffect(() => {
         httpRequest()
-    }, []);
+    }, [])
 
     const handleGoBack = () => {
         setLevel(null)
@@ -44,10 +44,12 @@ const Course: React.FC<CourseProps> = (props) => {
     return (
         <Box
             sx={{
-                width: { xs: '100%', md: '80%' },
+                width: '100%',
+                maxWidth: '1280px',
                 margin: 'auto',
                 paddingBottom: '100px',
-                paddingX: { xs: '10px', md: '0' }
+                paddingX: { xs: '16px', sm: '24px', md: '32px' },
+                boxSizing: 'border-box'
             }}
         >
             <Typography variant="h4" textAlign="center" marginY={4}>
