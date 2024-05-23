@@ -14,9 +14,6 @@ const ImageTextExercise: React.FC<ImageTextExerciseProps> = ({ imageUrl, correct
     const [showCongrats, setShowCongrats] = useState(false)
     const [attempts, setAttempts] = useState(0)
 
-    // possível criar array possivelemente, só quando acerta as 3 em seuquencia que da como certo
-
-
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         setUserAnswer(event.target.value.trim())
     }
@@ -43,13 +40,15 @@ const ImageTextExercise: React.FC<ImageTextExerciseProps> = ({ imageUrl, correct
         const intervalId = setInterval(() => {
             setTimer(prevTimer => prevTimer + 1)
         }, 1000)
-        
-        const allCorrect = items.every(item => item.correct)
-        const allAnswered = items.length === correctAnswers.length
 
-        if (allCorrect && allAnswered) {
+        // Check if all correct answers are included in items
+        const allCorrectAnswersProvided = correctAnswers.every(correctAnswer =>
+            items.some(item => item.text.toLowerCase() === correctAnswer.toLowerCase())
+        )
+
+        if (allCorrectAnswersProvided) {
             setShowCongrats(true)
-            clearInterval(intervalId);
+            clearInterval(intervalId)
         }
 
         return () => {
