@@ -3,6 +3,7 @@ import { Avatar, Box, Button, Grid, Typography } from "@mui/material";
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import Videos from "./videos";
 import Classroom from "./classroom";
+import Header from "../header/page";
 
 interface CourseProps {
     // Defina os tipos corretos para as props, se necessário
@@ -52,6 +53,7 @@ const Course: React.FC<CourseProps> = (props) => {
                 boxSizing: 'border-box'
             }}
         >
+            <Header />
             <Typography variant="h4" textAlign="center" marginY={4}>
                 Airbridge Curso de Idiomas
             </Typography>

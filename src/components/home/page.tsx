@@ -1,12 +1,11 @@
 "use client"
 import { Box, Button, Typography } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 export default function Home(props: Object) {
     // const { Home } = props
     useEffect(() => {
         httpRequest()
-
     }, [])
 
     const httpRequest = async () => {
@@ -23,5 +22,5 @@ export default function Home(props: Object) {
                 <Typography>Gráfico</Typography>
             </Box>
         </Box>
-    );
+    )
 }
