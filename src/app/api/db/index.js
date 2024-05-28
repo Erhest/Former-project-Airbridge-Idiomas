@@ -1,18 +1,29 @@
-const mongoose = require('mongoose');
+const { MongoClient, ServerApiVersion } = require('mongodb');
+const USER = 'airbridge'
+const PASSWORD = 'airbridgeidiomas'
+const HOST = 'airbridge.fgzw64a.mongodb.net/'
+const DB = 'airbridge'
 
-const URI = 'mongodb+srv://gabrielkaustchr:sjK2zqpnNpIlOE3o@fut.58sxtdu.mongodb.net/'
-
-module.exports = mongoose.connect(
-  URI,
-  {
-    // useNewUrlParser: true,
-    // useUnifiedTopology: true,
-    bufferCommands: false, // Desativa o buffering de comandos
-    serverSelectionTimeoutMS: 5000, // Tempo limite de seleção do servidor
-    socketTimeoutMS: 45000, // Tempo limite do socket 
-    dbName: 'rachafc'
+const uri = `mongodb+srv://${USER}:${PASSWORD}@${HOST}?retryWrites=true&w=majority&appName=${DB}`;
+// Create a MongoClient with a MongoClientOptions object to set the Stable API version
+const client = new MongoClient(uri, {
+  serverApi: {
+    version: ServerApiVersion.v1,
+    strict: true,
+    deprecationErrors: true,
   }
-)
-  .then(() => console.log('connected'))
-  .catch(e => console.log(e));
+});
+async function run() {
+  try {
+    // Connect the client to the server	(optional starting in v4.7)
+    await client.connect();
+    // Send a ping to confirm a successful connection
+    await client.db("admin").command({ ping: 1 });
+    console.log("Pinged your deployment. You successfully connected to MongoDB!");
+  } finally {
+    // Ensures that the client will close when you finish/error
+    await client.close();
+  }
+}
+run().catch(console.dir);
 

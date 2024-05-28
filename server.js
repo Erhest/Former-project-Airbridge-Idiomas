@@ -7,9 +7,9 @@ const cors = require('cors');
 const bodyParser = require('body-parser');
 
 // const conectarAoMongoDB = require('./src/app/api/db/index'); // gabrielkaustchr sjK2zqpnNpIlOE3o
-// const db = require('./src/app/api/db/index')
+const db = require('./src/app/api/db/index')
 
-// const empresaRoute = require('./src/app/api/mmc/controllers/empresaController');
+const userRouter = require('./src/app/api/mmc/controllers/userController');
 // const movimentacaoRoute = require('./src/app/api/mmc/controllers/movimentacaoController');
 // const pixRoute = require('./src/app/api/mmc/controllers/cobrancaController');
 
@@ -29,7 +29,7 @@ app.prepare().then(() => {
   server.use(bodyParser.urlencoded({ extended: true }));
 
   // Use o arquivo de rotas
-  // server.use('/api/empresa', empresaRoute());
+  server.use('/api/user', userRouter());
   // server.use('/api/movimentacao', movimentacaoRoute());
   // server.use('/api/pix', pixRoute());
 
@@ -37,9 +37,6 @@ app.prepare().then(() => {
   server.all('*', (req, res) => {
     return handle(req, res);
   });
-
-   
-
 
   const PORT = process.env.PORT || 3000;
   server.listen(PORT, (err) => {

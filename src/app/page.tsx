@@ -41,6 +41,7 @@ export default function Home({ params, searchParams }: PageProps) {
   return (
     <Box
     >
+      <h1>Chamar o HEADER AQUI, não precisa de logica de exibir, apenas o header</h1>
       <Box>
         {
           page == 0 &&

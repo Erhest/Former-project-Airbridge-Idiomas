@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Box, Button, TextField, Typography } from '@mui/material';
-
+import Google from '../google/page'
 const Login = () => {
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
@@ -26,6 +26,9 @@ const Login = () => {
     return (
         <Box sx={{ maxWidth: 400, mx: 'auto', mt: 4, p: 2, border: '1px solid #ccc', borderRadius: 4 }}>
             <Typography variant="h5" gutterBottom>{isLogin ? 'Login' : 'Cadastro'}</Typography>
+            <Box sx={{display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
+                <Google />
+            </Box>
             <TextField
                 label="E-mail"
                 variant="outlined"

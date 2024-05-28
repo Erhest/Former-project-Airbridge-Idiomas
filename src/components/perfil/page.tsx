@@ -16,7 +16,6 @@ export default function Perfil(props: Object) {
     
     return (
         <Box>
-            <Typography>Login</Typography>
             <Account />
         </Box>
     );
