@@ -1,9 +1,7 @@
-import React, { useEffect, useState } from "react";
-import { Avatar, Box, Button, Grid, Typography } from "@mui/material";
-import PlayArrowIcon from '@mui/icons-material/PlayArrow';
-import Videos from "./videos";
-import Classroom from "./classroom";
-import Header from "../header/page";
+import React, { useEffect, useState } from "react"
+import { Avatar, Box, Button, Grid, Typography } from "@mui/material"
+import PlayArrowIcon from '@mui/icons-material/PlayArrow'
+import Classroom from "./classroom"
 
 interface CourseProps {
     // Defina os tipos corretos para as props, se necessário
@@ -50,10 +48,10 @@ const Course: React.FC<CourseProps> = (props) => {
                 margin: 'auto',
                 paddingBottom: '100px',
                 paddingX: { xs: '16px', sm: '24px', md: '32px' },
-                boxSizing: 'border-box'
+                boxSizing: 'border-box',
+                overflow: 'hidden'
             }}
         >
-            <Header />
             <Typography variant="h4" textAlign="center" marginY={4}>
                 Airbridge Curso de Idiomas
             </Typography>
@@ -66,7 +64,7 @@ const Course: React.FC<CourseProps> = (props) => {
             <Button
                 onClick={() => {
                     if (lastLevel !== null) {
-                        handleClick(lastLevel);
+                        handleClick(lastLevel)
                     }
                 }}
                 disabled={lastLevel === null}

@@ -20,7 +20,7 @@ const Header: React.FC = () => {
                     AIRBRIDGE CURSO DE IDIOMAS
                 </Typography>
             </Box>
-            <Avatar sx={{ bgcolor: 'white' }} />
+            <Avatar sx={{ bgcolor: 'white', cursor: 'pointer' }} />
         </Box>
     )
 }

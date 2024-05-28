@@ -16,6 +16,7 @@ import Exercise from "@/components/exercises/page";
 import Challenge from "@/components/challenge/page";
 import Perfil from "@/components/perfil/page";
 import HomeComponent from "@/components/home/page";
+import Header from "@/components/header/page";
 
 const indexMenu = ['course', 'exercise', 'home', 'challenge', 'perfil']
 
@@ -41,7 +42,7 @@ export default function Home({ params, searchParams }: PageProps) {
   return (
     <Box
     >
-      <h1>Chamar o HEADER AQUI, não precisa de logica de exibir, apenas o header</h1>
+      <Header />
       <Box>
         {
           page == 0 &&
