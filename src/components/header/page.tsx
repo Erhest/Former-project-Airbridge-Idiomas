@@ -5,20 +5,20 @@ const Header: React.FC = () => {
     return (
         <Box
             sx={{
+                width: '100vw',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                padding: '25px',
+                padding: '0.1em',
+                paddingX: '2em',
                 backgroundColor: '#48486A',
-                borderRadius: '25px',
-                marginBottom: '20px'
+                position: 'fixed',
+                top: 0,
+                zIndex: 999,
             }}
         >
             <Box sx={{ display: 'flex', alignItems: 'center' }}>
                 <img src="/path/to/logo.png" alt="Airbridge Logo" width="45px" height="auto" />
-                <Typography variant="h6" sx={{ marginLeft: '10px', color: 'white' }}>
-                    AIRBRIDGE CURSO DE IDIOMAS
-                </Typography>
             </Box>
             <Avatar sx={{ bgcolor: 'white', cursor: 'pointer' }} />
         </Box>

@@ -7,12 +7,12 @@ interface CourseProps {
     // Defina os tipos corretos para as props, se necessário
 }
 
-const Course: React.FC<CourseProps> = (props) => {
+const Course = () => {
     const [level, setLevel] = useState<number | null>(null)
     const [lastLevel, setLastLevel] = useState<number | null>(null)
 
     useEffect(() => {
-        httpRequest()
+        // httpRequest()
     }, [])
 
     const handleGoBack = () => {

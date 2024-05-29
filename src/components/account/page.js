@@ -1,12 +1,11 @@
 import React, { useState } from 'react'
 import { Box, Button, TextField, Typography } from '@mui/material'
-import { GoogleLogin } from '@react-oauth/google'
-import jwtDecode from 'jwt-decode'
+import Google from '../google/page'
 
 const Login = () => {
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
-    const [isLogin, setIsLogin] = useState(true) 
+    const [isLogin, setIsLogin] = useState(true)
     const [isForgotPassword, setIsForgotPassword] = useState(false)
     const [error, setError] = useState('')
 
@@ -43,6 +42,13 @@ const Login = () => {
                     <Typography variant="h5" gutterBottom>
                         {isLogin ? 'Login' : 'Cadastro'}
                     </Typography>
+                    <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', mt: 2 }}>
+                        <Google />
+                    </Box>
+                    <Typography variant="body2" align="center" mt={2}>
+                        Ou
+                    </Typography>
+
                     <TextField
                         label="E-mail"
                         variant="outlined"
@@ -82,21 +88,6 @@ const Login = () => {
                         {isLogin ? 'Não tem uma conta?' : 'Já tem uma conta?'}{' '}
                         <Button onClick={() => setIsLogin(!isLogin)}>{isLogin ? 'Cadastre-se' : 'Faça login'}</Button>
                     </Typography>
-                    <Typography variant="body2" align="center" mt={2}>
-                        Ou
-                    </Typography>
-                    <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', mt: 2 }}>
-                        <GoogleLogin
-                            onSuccess={credentialResponse => {
-                                const decode = jwtDecode(credentialResponse.credential)
-                                console.log(decode)
-                            }}
-                            onError={() => {
-                                console.log('Login Failed')
-                            }}
-                            useOneTap
-                        />
-                    </Box>
                 </>
             ) : (
                 <>

@@ -8,6 +8,7 @@ export default function Login(props: Object) {
         <Box>
             <Typography>Login</Typography>
             <Button>Logar</Button>
+            <Typography>Na pagina principal (app/page.tsx) trocar o user para true, para exibir a página principal</Typography>
         </Box>
     );
 }
