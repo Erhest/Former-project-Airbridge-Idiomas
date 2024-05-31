@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Box, Button, TextField, Typography } from '@mui/material'
 import Google from '../google/page'
-
+import axiosInstance from '../../../axios'
 const Login = () => {
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
@@ -25,6 +25,37 @@ const Login = () => {
         console.log('Registrando usuário com:', email, password)
     }
 
+    const handleGoogle = (data) => {
+        if(isLogin){
+            handleLoginWithGoogle(data)
+        }else{
+            handleRegisterWithGoogle(data)
+        }
+    }
+
+    const handleRegisterWithGoogle = async (data) => {
+        const body = {
+            name: data.name,
+            avatar: data.picture,
+            username: data.given_name,
+            email: data.email,
+            emailVerified: data.email_verified,
+            passwordGoogle: data.aud
+        }
+        console.log(body)
+        const response = await axiosInstance.post(`/user`, body) 
+        console.log(response)
+        
+    }
+
+    const handleLoginWithGoogle = async (data) => {
+        const body = {
+            username: data.email,
+            passwordGoogle: data.aud
+        }
+        console.log(body)
+
+    }
     const handleForgotPassword = () => {
         if (!email) {
             setError('Por favor, preencha o campo de e-mail.')
@@ -43,7 +74,7 @@ const Login = () => {
                         {isLogin ? 'Login' : 'Cadastro'}
                     </Typography>
                     <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', mt: 2 }}>
-                        <Google />
+                        <Google  google={handleGoogle}/>
                     </Box>
                     <Typography variant="body2" align="center" mt={2}>
                         Ou

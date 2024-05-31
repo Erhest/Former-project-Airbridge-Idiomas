@@ -10,6 +10,9 @@ module.exports = function async() {
 
   router.post('/', async (req, res) => {
     try {
+      const body = req.body
+      console.log(body)
+      return res.status(200).json({ body });
       const newUser = new User({
         email: "gabriel@email.com",
         password: "123456",

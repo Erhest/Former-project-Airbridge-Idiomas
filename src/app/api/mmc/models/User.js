@@ -5,6 +5,7 @@ const UserSchema = new mongoose.Schema(
   {
     name: {
       type: String,
+      min: 4,
     },
     avatar: {
       type: String,
@@ -18,6 +19,14 @@ const UserSchema = new mongoose.Schema(
       required: true,
       unique: true,
     },
+    emailVerified: {
+      type: Boolean,
+      default: false, 
+    },
+    phone: {
+      type: String,
+      required: false,
+    },
     password: {
       type: String,
       min: 6,
@@ -26,14 +35,14 @@ const UserSchema = new mongoose.Schema(
       type: String,
       min: 6,
     },
-    level: {
-      type: Object,
-      default: { en: ['B1']}, //B1, B2, B3, I1, I2, I3, A1, A2, A3
-    },
-    continue: {
-      type: String,
-      default: "B1 20", //Continuar onde parou
-    },
+    course: [{
+      type: Array,
+      default: [{course: 'en', info: [{level: 'B1', completed: '', grade: 0, testeDate: '', approved: false}], status: false}], //finalizou o curso = false
+    }],
+    continue: [{
+      type: Array,
+      default: [{course: 'en', level: 'B1', classroom: '1'}], //Continuar onde parou
+    }],
     plan: {
       type: Boolean,
       default: false, //Gratuito
