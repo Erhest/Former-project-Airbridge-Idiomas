@@ -4,6 +4,17 @@ const nextConfig = {
         domains: ['https://airbridge.com.br'],
     },
     reactStrictMode: false,
-};
+}
 
-export default nextConfig;
+module.exports = {
+    async rewrites() {
+        return [
+            {
+                source: '/classroom',
+                destination: '/classroom',
+            },
+        ]
+    },
+}
+
+export default nextConfig

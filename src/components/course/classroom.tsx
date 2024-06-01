@@ -1,35 +1,41 @@
-import React, { useEffect, useState } from "react";
-import { Box, Button, Grid, Typography, Link } from "@mui/material";
-import Videos from "./videos" // Importa o componente Videos
+import React, { useEffect, useState } from "react"
+import { useRouter } from 'next/router'
+import { Avatar, Box, Button, Grid, Typography } from "@mui/material"
+import PlayArrowIcon from '@mui/icons-material/PlayArrow'
+import Videos from "./videos"
 
-interface PageProps {
-    classRoom: number | string | undefined;
-    goBack: () => void | undefined;
-}
-
-const Classroom: React.FC<PageProps> = ({ classRoom, goBack }) => {
-    const [selectedClass, setSelectedClass] = useState<number | null>(null)
+const Course: React.FC = () => {
+    const [level, setLevel] = useState<number | null>(null)
+    const [lastLevel, setLastLevel] = useState<number | null>(null)
+    const router = useRouter()
 
     useEffect(() => {
-        // Aqui você pode chamar a função para fazer a solicitação HTTP
-        // httpRequest();
+        httpRequest()
     }, [])
 
-    const handleClassClick = (classNumber: number) => {
-        setSelectedClass(classNumber)
+    const handleGoBack = () => {
+        setLevel(null)
     }
 
-    const handleGoBackToClasses = () => {
-        setSelectedClass(null)
+    const handleClick = (level: number) => {
+        router.push(`/classroom?level=${level}&lesson=1`)
     }
 
-    // Função para a solicitação HTTP, você pode implementá-la conforme necessário
+    // Função para a solicitação HTTP
     const httpRequest = async () => {
         // Implementação da solicitação HTTP
+        // Exemplo de fetch simulando uma API que retorna o último nível acessado
+        try {
+            const response = await fetch('/api/last-level')
+            const data = await response.json()
+            setLastLevel(data.lastLevel)
+        } catch (error) {
+            console.error("Failed to fetch last level:", error)
+        }
     }
 
-    if (selectedClass !== null) {
-        return <Videos level={classRoom} goBack={handleGoBackToClasses} />;
+    if (level !== null) {
+        return <Videos classRoom={level} goBack={handleGoBack} />
     }
 
     return (
@@ -40,72 +46,231 @@ const Classroom: React.FC<PageProps> = ({ classRoom, goBack }) => {
                 margin: 'auto',
                 paddingBottom: '100px',
                 paddingX: { xs: '16px', sm: '24px', md: '32px' },
-                overflowY: 'auto',
-                boxSizing: 'border-box'
+                boxSizing: 'border-box',
+                overflow: 'hidden'
             }}
         >
-            <Box display="flex" justifyContent="space-between" alignItems="center" my={2} flexWrap="wrap">
-                <Typography variant="h4" component="h1">
-                    Basic 1
-                </Typography>
-                <Link href="/download/pdf" underline="hover" variant="body2" sx={{ marginTop: { xs: 2, sm: 0 } }}>
-                    Download PDF
-                </Link>
-            </Box>
-            <Typography variant="body1" my={2}>
+            <Typography variant="h4" textAlign="center" marginY={4}>
+                Airbridge Curso de Idiomas
+            </Typography>
+            <Typography variant="h5" marginY={2}>
+                Inglês
+            </Typography>
+            <Typography variant="body1" marginY={2}>
                 Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
             </Typography>
+            <Button
+                onClick={() => {
+                    if (lastLevel !== null) {
+                        handleClick(lastLevel)
+                    }
+                }}
+                disabled={lastLevel === null}
+                variant="contained"
+                color="primary"
+                fullWidth
+                sx={{ marginY: 2 }}
+            >
+                Continue where I left off
+            </Button>
             <Grid container spacing={2}>
-                {[...Array(32).keys()].map((index) => (
-                    <Grid item xs={6} sm={4} md={3} key={index}>
-                        <Button
-                            variant="contained"
-                            color="primary"
-                            fullWidth
-                            sx={{ padding: '20px', textTransform: 'none' }}
-                            onClick={() => handleClassClick(index + 1)}
-                        >
-                            <Typography variant="h6">Class {index + 1}</Typography>
-                        </Button>
-                    </Grid>
-                ))}
+                {/* Níveis Básico */}
+                <Grid item xs={12} sm={6} md={4}>
+                    <Button
+                        onClick={() => handleClick(1)}
+                        variant="outlined"
+                        color="primary"
+                        fullWidth
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            padding: '20px',
+                            textTransform: 'none'
+                        }}
+                    >
+                        <Avatar sx={{ bgcolor: 'primary.main', mb: 1 }}>
+                            <PlayArrowIcon />
+                        </Avatar>
+                        <Typography variant="h6">Basic 1</Typography>
+                        <Typography variant="body2">31 videos</Typography>
+                    </Button>
+                </Grid>
+                <Grid item xs={12} sm={6} md={4}>
+                    <Button
+                        onClick={() => handleClick(2)}
+                        variant="outlined"
+                        color="primary"
+                        fullWidth
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            padding: '20px',
+                            textTransform: 'none'
+                        }}
+                    >
+                        <Avatar sx={{ bgcolor: 'primary.main', mb: 1 }}>
+                            <PlayArrowIcon />
+                        </Avatar>
+                        <Typography variant="h6">Basic 2</Typography>
+                        <Typography variant="body2">32 videos</Typography>
+                    </Button>
+                </Grid>
+                <Grid item xs={12} sm={6} md={4}>
+                    <Button
+                        onClick={() => handleClick(3)}
+                        variant="outlined"
+                        color="primary"
+                        fullWidth
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            padding: '20px',
+                            textTransform: 'none'
+                        }}
+                    >
+                        <Avatar sx={{ bgcolor: 'primary.main', mb: 1 }}>
+                            <PlayArrowIcon />
+                        </Avatar>
+                        <Typography variant="h6">Basic 3</Typography>
+                        <Typography variant="body2">30 videos</Typography>
+                    </Button>
+                </Grid>
+
+                {/* Níveis Intermediário */}
+                <Grid item xs={12} sm={6} md={4}>
+                    <Button
+                        onClick={() => handleClick(4)}
+                        variant="outlined"
+                        color="secondary"
+                        fullWidth
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            padding: '20px',
+                            textTransform: 'none'
+                        }}
+                    >
+                        <Avatar sx={{ bgcolor: 'secondary.main', mb: 1 }}>
+                            <PlayArrowIcon />
+                        </Avatar>
+                        <Typography variant="h6">Intermediate 1</Typography>
+                        <Typography variant="body2">28 videos</Typography>
+                    </Button>
+                </Grid>
+                <Grid item xs={12} sm={6} md={4}>
+                    <Button
+                        onClick={() => handleClick(5)}
+                        variant="outlined"
+                        color="secondary"
+                        fullWidth
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            padding: '20px',
+                            textTransform: 'none'
+                        }}
+                    >
+                        <Avatar sx={{ bgcolor: 'secondary.main', mb: 1 }}>
+                            <PlayArrowIcon />
+                        </Avatar>
+                        <Typography variant="h6">Intermediate 2</Typography>
+                        <Typography variant="body2">29 videos</Typography>
+                    </Button>
+                </Grid>
+                <Grid item xs={12} sm={6} md={4}>
+                    <Button
+                        onClick={() => handleClick(6)}
+                        variant="outlined"
+                        color="secondary"
+                        fullWidth
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            padding: '20px',
+                            textTransform: 'none'
+                        }}
+                    >
+                        <Avatar sx={{ bgcolor: 'secondary.main', mb: 1 }}>
+                            <PlayArrowIcon />
+                        </Avatar>
+                        <Typography variant="h6">Intermediate 3</Typography>
+                        <Typography variant="body2">27 videos</Typography>
+                    </Button>
+                </Grid>
+
+                {/* Níveis Avançado */}
+                <Grid item xs={12} sm={6} md={4}>
+                    <Button
+                        onClick={() => handleClick(7)}
+                        variant="outlined"
+                        color="success"
+                        fullWidth
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            padding: '20px',
+                            textTransform: 'none'
+                        }}
+                    >
+                        <Avatar sx={{ bgcolor: 'success.main', mb: 1 }}>
+                            <PlayArrowIcon />
+                        </Avatar>
+                        <Typography variant="h6">Advanced 1</Typography>
+                        <Typography variant="body2">26 videos</Typography>
+                    </Button>
+                </Grid>
+                <Grid item xs={12} sm={6} md={4}>
+                    <Button
+                        onClick={() => handleClick(8)}
+                        variant="outlined"
+                        color="success"
+                        fullWidth
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            padding: '20px',
+                            textTransform: 'none'
+                        }}
+                    >
+                        <Avatar sx={{ bgcolor: 'success.main', mb: 1 }}>
+                            <PlayArrowIcon />
+                        </Avatar>
+                        <Typography variant="h6">Advanced 2</Typography>
+                        <Typography variant="body2">25 videos</Typography>
+                    </Button>
+                </Grid>
+                <Grid item xs={12} sm={6} md={4}>
+                    <Button
+                        onClick={() => handleClick(9)}
+                        variant="outlined"
+                        color="success"
+                        fullWidth
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            padding: '20px',
+                            textTransform: 'none'
+                        }}
+                    >
+                        <Avatar sx={{ bgcolor: 'success.main', mb: 1 }}>
+                            <PlayArrowIcon />
+                        </Avatar>
+                        <Typography variant="h6">Advanced 3</Typography>
+                        <Typography variant="body2">24 videos</Typography>
+                    </Button>
+                </Grid>
             </Grid>
-            <Box display="flex" justifyContent="space-between" alignItems="center" my={4} flexDirection={{ xs: 'column', md: 'row' }}>
-                <Button
-                    variant="contained"
-                    color="primary"
-                    sx={{ width: { xs: '100%', md: 'auto' }, mb: { xs: 2, md: 0 }, mr: { md: 2 } }}
-                >
-                    Test
-                </Button>
-                <Button
-                    variant="outlined"
-                    color="primary"
-                    sx={{ width: { xs: '100%', md: 'auto' } }}
-                >
-                    Agende aula particular
-                </Button>
-            </Box>
-            <Box textAlign="center" my={4}>
-                <Button onClick={goBack} variant="contained" color="secondary">
-                    Go Back
-                </Button>
-            </Box>
-            <Box textAlign="center">
-                <iframe
-                    width="100%"
-                    height="315"
-                    src="https://www.youtube.com/embed/PqvaEVV_zNg?si=t_rYPv-scLpawiSn"
-                    title="YouTube video player"
-                    frameBorder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    allowFullScreen
-                    style={{ borderRadius: '8px', maxWidth: '100%' }}
-                ></iframe>
-            </Box>
         </Box>
     )
 }
 
-export default Classroom
+export default Course
