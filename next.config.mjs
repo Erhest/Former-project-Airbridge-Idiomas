@@ -4,9 +4,6 @@ const nextConfig = {
         domains: ['https://airbridge.com.br'],
     },
     reactStrictMode: false,
-}
-
-module.exports = {
     async rewrites() {
         return [
             {
@@ -16,5 +13,6 @@ module.exports = {
         ]
     },
 }
+
 
 export default nextConfig

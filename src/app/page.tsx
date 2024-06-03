@@ -15,7 +15,7 @@ import Challenge from "@/components/challenge/page";
 import Perfil from "@/components/perfil/page";
 import HomeComponent from "@/components/home/page";
 import Header from "@/components/header/page";
-import Login from '@/components/login/page';
+import Account from '@/components/account/page'
 
 const indexMenu = ['course', 'exercise', 'home', 'challenge', 'perfil']
 
@@ -26,7 +26,7 @@ interface PageProps {
 
 export default function Home({ params, searchParams }: PageProps) {
   const { menu } = searchParams
-  const [user, setUser] = useState(true)
+  const [user, setUser] = useState(false)
   const [contador, setContador] = useState(true)
   const [page, setPage] = useState(indexMenu[menu] ? menu : 2)
 
@@ -36,7 +36,7 @@ export default function Home({ params, searchParams }: PageProps) {
   }
 
   if (!user)
-    return < Login />
+    return < Account />
 
   return (
     <Box >

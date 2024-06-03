@@ -27,9 +27,9 @@ const Login = () => {
     }
 
     const handleGoogle = (data) => {
-        if(isLogin){
+        if (isLogin) {
             handleLoginWithGoogle(data)
-        }else{
+        } else {
             handleRegisterWithGoogle(data)
         }
     }
@@ -44,19 +44,22 @@ const Login = () => {
             passwordGoogle: data.aud
         }
         console.log(body)
-        const response = await axiosInstance.post(`/user`, body) 
+        const response = await axiosInstance.post(`/user/register`, body)
         console.log(response)
-        
+
     }
 
     const handleLoginWithGoogle = async (data) => {
         const body = {
             username: data.email,
-            passwordGoogle: data.aud
+            password: data.aud
         }
         console.log(body)
+        const response = await axiosInstance.post(`/user/auth`, body)
+        console.log(response)
 
     }
+
     const handleForgotPassword = () => {
         if (!email) {
             setError('Por favor, preencha o campo de e-mail.')
@@ -68,90 +71,97 @@ const Login = () => {
     }
 
     return (
-        <Box sx={{ maxWidth: 400, mx: 'auto', mt: 4, p: 2, border: '1px solid #ccc', borderRadius: 4 }}>
-            {!isForgotPassword ? (
-                <>
-                    <Typography variant="h5" gutterBottom>
-                        {isLogin ? 'Login' : 'Cadastro'}
-                    </Typography>
-                    <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', mt: 2 }}>
-                        <Google  google={handleGoogle}/>
-                    </Box>
-                    <Typography variant="body2" align="center" mt={2}>
-                        Ou
-                    </Typography>
-
-                    <TextField
-                        label="E-mail"
-                        variant="outlined"
-                        fullWidth
-                        margin="normal"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                    />
-                    <TextField
-                        label="Senha"
-                        variant="outlined"
-                        fullWidth
-                        margin="normal"
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                    />
-                    <Button
-                        variant="contained"
-                        color="primary"
-                        fullWidth
-                        onClick={isLogin ? handleLogin : handleRegister}
-                    >
-                        {isLogin ? 'Entrar' : 'Registrar'}
-                    </Button>
-                    {isLogin && (
+        <Box
+            sx={{
+                width: '100vw', height: '100vh',
+                display: 'flex', justifyContent: 'center', alignItems: 'center'
+            }}
+        >
+            <Box sx={{ mx: 'auto', mt: 4, p: 2, border: '1px solid #ccc', borderRadius: 4 }}>
+                {!isForgotPassword ? (
+                    <>
+                        <Typography variant="h5" gutterBottom>
+                            {isLogin ? 'Login' : 'Cadastro'}
+                        </Typography>
+                        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', mt: 2 }}>
+                            <Google google={handleGoogle} />
+                        </Box>
                         <Typography variant="body2" align="center" mt={2}>
-                            <Button onClick={() => setIsForgotPassword(true)}>Esqueceu a senha?</Button>
+                            Ou
                         </Typography>
-                    )}
-                    {error && (
-                        <Typography variant="body2" color="error" mt={2} align="center">
-                            {error}
+
+                        <TextField
+                            label="E-mail"
+                            variant="outlined"
+                            fullWidth
+                            margin="normal"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                        />
+                        <TextField
+                            label="Senha"
+                            variant="outlined"
+                            fullWidth
+                            margin="normal"
+                            type="password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                        />
+                        <Button
+                            variant="contained"
+                            color="primary"
+                            fullWidth
+                            onClick={isLogin ? handleLogin : handleRegister}
+                        >
+                            {isLogin ? 'Entrar' : 'Registrar'}
+                        </Button>
+                        {isLogin && (
+                            <Typography variant="body2" align="center" mt={2}>
+                                <Button onClick={() => setIsForgotPassword(true)}>Esqueceu a senha?</Button>
+                            </Typography>
+                        )}
+                        {error && (
+                            <Typography variant="body2" color="error" mt={2} align="center">
+                                {error}
+                            </Typography>
+                        )}
+                        <Typography variant="body2" align="center" mt={2}>
+                            {isLogin ? 'Não tem uma conta?' : 'Já tem uma conta?'}{' '}
+                            <Button onClick={() => setIsLogin(!isLogin)}>{isLogin ? 'Cadastre-se' : 'Faça login'}</Button>
                         </Typography>
-                    )}
-                    <Typography variant="body2" align="center" mt={2}>
-                        {isLogin ? 'Não tem uma conta?' : 'Já tem uma conta?'}{' '}
-                        <Button onClick={() => setIsLogin(!isLogin)}>{isLogin ? 'Cadastre-se' : 'Faça login'}</Button>
-                    </Typography>
-                </>
-            ) : (
-                <>
-                    <Typography variant="h5" gutterBottom>
-                        Recuperar Senha
-                    </Typography>
-                    <TextField
-                        label="E-mail"
-                        variant="outlined"
-                        fullWidth
-                        margin="normal"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                    />
-                    <Button
-                        variant="contained"
-                        color="primary"
-                        fullWidth
-                        onClick={handleForgotPassword}
-                    >
-                        Enviar E-mail de Recuperação
-                    </Button>
-                    {error && (
-                        <Typography variant="body2" color="error" mt={2} align="center">
-                            {error}
+                    </>
+                ) : (
+                    <>
+                        <Typography variant="h5" gutterBottom>
+                            Recuperar Senha
                         </Typography>
-                    )}
-                    <Typography variant="body2" align="center" mt={2}>
-                        <Button onClick={() => setIsForgotPassword(false)}>Voltar ao Login</Button>
-                    </Typography>
-                </>
-            )}
+                        <TextField
+                            label="E-mail"
+                            variant="outlined"
+                            fullWidth
+                            margin="normal"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                        />
+                        <Button
+                            variant="contained"
+                            color="primary"
+                            fullWidth
+                            onClick={handleForgotPassword}
+                        >
+                            Enviar E-mail de Recuperação
+                        </Button>
+                        {error && (
+                            <Typography variant="body2" color="error" mt={2} align="center">
+                                {error}
+                            </Typography>
+                        )}
+                        <Typography variant="body2" align="center" mt={2}>
+                            <Button onClick={() => setIsForgotPassword(false)}>Voltar ao Login</Button>
+                        </Typography>
+                    </>
+                )}
+            </Box>
         </Box>
     )
 }

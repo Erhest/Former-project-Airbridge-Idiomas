@@ -52,10 +52,14 @@ const UserSchema = new mongoose.Schema(
 );
 
 UserSchema.pre('save', async function (next) {
-  const hash = await bcrypt.hash(this.password, 14);
-  const hashGoogle = await bcrypt.hash(this.passwordGoogle, 14);
-  this.password = hash;
-  this.passwordGoogle = hashGoogle;
+  if(this.password){
+    const hash = await bcrypt.hash(this.password, 14);
+    this.password = hash;
+  }
+  if(this.passwordGoogle){
+    const hashGoogle = await bcrypt.hash(this.passwordGoogle, 14);
+    this.passwordGoogle = hashGoogle;
+  }
   next();
 });
 

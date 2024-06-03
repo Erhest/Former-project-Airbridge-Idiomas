@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react"
 import { Avatar, Box, Button, Grid, Typography } from "@mui/material"
 import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import Classroom from "./classroom"
+import MeusCursos from "./myCourses"
 
 interface CourseProps {
     // Defina os tipos corretos para as props, se necessário
@@ -37,7 +38,7 @@ const Course = () => {
     }
 
     if (level !== null) {
-        return <Classroom classRoom={level} goBack={handleGoBack} />
+        return <MeusCursos classRoom={level} goBack={handleGoBack} />
     }
 
     return (
