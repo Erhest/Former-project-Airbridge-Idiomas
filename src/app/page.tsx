@@ -26,7 +26,7 @@ interface PageProps {
 
 export default function Home({ params, searchParams }: PageProps) {
   const { menu } = searchParams
-  const [user, setUser] = useState(false)
+  const [user, setUser] = useState(true)
   const [contador, setContador] = useState(true)
   const [page, setPage] = useState(indexMenu[menu] ? menu : 2)
 
