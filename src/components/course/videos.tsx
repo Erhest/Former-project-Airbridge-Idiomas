@@ -5,16 +5,17 @@ import MeusCursos from "./myCourses"
 interface VideosProps {
     level: string | string[] | undefined
     goBack: () => void
+    videoIndex: number
 }
 
-const Videos: React.FC<VideosProps> = ({ level, goBack }) => {
-    const [videoIndex, setVideoIndex] = useState<number>(0)
+const Videos: React.FC<VideosProps> = ({ level, goBack, videoIndex: initialVideoIndex }) => {
+    const [videoIndex, setVideoIndex] = useState<number>(initialVideoIndex)
 
     const videos = [
         "https://www.youtube.com/embed/PqvaEVV_zNg?si=t_rYPv-scLpawiSn",
         "https://www.youtube.com/embed/another_video_id",
         "https://www.youtube.com/embed/yet_another_video_id"
-    ] // Lista de URLs de vídeos
+    ]
 
     const handlePrevious = () => {
         setVideoIndex((prevIndex) => (prevIndex > 0 ? prevIndex - 1 : prevIndex))
@@ -36,12 +37,12 @@ const Videos: React.FC<VideosProps> = ({ level, goBack }) => {
                 },
             }}
         >
-            <Button onClick={goBack} sx={{ marginBottom: '10px' }}>Go Back</Button>
+            <Button onClick={goBack} sx={{ marginBottom: '10px', bgcolor: '#003974', '&:hover': { bgcolor: '#005CBA' } }}>Go Back</Button>
             <Typography variant="h5" sx={{ marginBottom: '10px' }}>List Videos</Typography>
             <Typography variant="h6" sx={{ marginBottom: '20px' }}>Module {level}</Typography>
             <Box textAlign="center" sx={{ marginBottom: '20px', position: 'relative', paddingBottom: '56.25%', height: 0, overflow: 'hidden', maxWidth: '100%' }}>
                 <iframe
-                    src={videos[videoIndex]}
+                    src={videos[videoIndex - 1]} // Ajuste o índice para corresponder ao array (0-based)
                     title="YouTube video player"
                     frameBorder="0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -58,10 +59,10 @@ const Videos: React.FC<VideosProps> = ({ level, goBack }) => {
                 ></iframe>
             </Box>
             <Box display="flex" justifyContent="space-between" sx={{ marginTop: '20px' }}>
-                <Button variant="contained" color="secondary" onClick={handlePrevious} disabled={videoIndex === 0}>
+                <Button variant="contained" color="secondary" onClick={handlePrevious} disabled={videoIndex === 1} sx={{ bgcolor: '#42ACFF', '&:hover': { bgcolor: '#03C8FF' } }}>
                     Anterior
                 </Button>
-                <Button variant="contained" color="secondary" onClick={handleNext} disabled={videoIndex === videos.length - 1}>
+                <Button variant="contained" color="secondary" onClick={handleNext} disabled={videoIndex === videos.length} sx={{ bgcolor: '#42ACFF', '&:hover': { bgcolor: '#03C8FF' } }}>
                     Próximo
                 </Button>
             </Box>

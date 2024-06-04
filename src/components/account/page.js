@@ -46,7 +46,6 @@ const Login = () => {
         console.log(body)
         const response = await axiosInstance.post(`/user/register`, body)
         console.log(response)
-
     }
 
     const handleLoginWithGoogle = async (data) => {
@@ -57,7 +56,6 @@ const Login = () => {
         console.log(body)
         const response = await axiosInstance.post(`/user/auth`, body)
         console.log(response)
-
     }
 
     const handleForgotPassword = () => {
@@ -74,10 +72,11 @@ const Login = () => {
         <Box
             sx={{
                 width: '100vw', height: '100vh',
-                display: 'flex', justifyContent: 'center', alignItems: 'center'
+                display: 'flex', justifyContent: 'center', alignItems: 'center',
+                backgroundColor: '#003974'
             }}
         >
-            <Box sx={{ mx: 'auto', mt: 4, p: 2, border: '1px solid #ccc', borderRadius: 4 }}>
+            <Box sx={{ mx: 'auto', mt: 4, p: 2, border: '1px solid #ccc', borderRadius: 4, backgroundColor: '#fff', color: '#003974' }}>
                 {!isForgotPassword ? (
                     <>
                         <Typography variant="h5" gutterBottom>
@@ -109,7 +108,12 @@ const Login = () => {
                         />
                         <Button
                             variant="contained"
-                            color="primary"
+                            sx={{
+                                backgroundColor: '#005CBA',
+                                '&:hover': { backgroundColor: '#003974' },
+                                color: '#fff',
+                                mt: 2
+                            }}
                             fullWidth
                             onClick={isLogin ? handleLogin : handleRegister}
                         >
@@ -117,7 +121,7 @@ const Login = () => {
                         </Button>
                         {isLogin && (
                             <Typography variant="body2" align="center" mt={2}>
-                                <Button onClick={() => setIsForgotPassword(true)}>Esqueceu a senha?</Button>
+                                <Button onClick={() => setIsForgotPassword(true)} sx={{ color: '#005CBA' }}>Esqueceu a senha?</Button>
                             </Typography>
                         )}
                         {error && (
@@ -127,7 +131,7 @@ const Login = () => {
                         )}
                         <Typography variant="body2" align="center" mt={2}>
                             {isLogin ? 'Não tem uma conta?' : 'Já tem uma conta?'}{' '}
-                            <Button onClick={() => setIsLogin(!isLogin)}>{isLogin ? 'Cadastre-se' : 'Faça login'}</Button>
+                            <Button onClick={() => setIsLogin(!isLogin)} sx={{ color: '#005CBA' }}>{isLogin ? 'Cadastre-se' : 'Faça login'}</Button>
                         </Typography>
                     </>
                 ) : (
@@ -145,7 +149,12 @@ const Login = () => {
                         />
                         <Button
                             variant="contained"
-                            color="primary"
+                            sx={{
+                                backgroundColor: '#005CBA',
+                                '&:hover': { backgroundColor: '#003974' },
+                                color: '#fff',
+                                mt: 2
+                            }}
                             fullWidth
                             onClick={handleForgotPassword}
                         >
@@ -157,7 +166,7 @@ const Login = () => {
                             </Typography>
                         )}
                         <Typography variant="body2" align="center" mt={2}>
-                            <Button onClick={() => setIsForgotPassword(false)}>Voltar ao Login</Button>
+                            <Button onClick={() => setIsForgotPassword(false)} sx={{ color: '#005CBA' }}>Voltar ao Login</Button>
                         </Typography>
                     </>
                 )}

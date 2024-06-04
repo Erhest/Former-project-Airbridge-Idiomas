@@ -1,5 +1,5 @@
-import { Box, Typography, TextField, Button, List, ListItem, ListItemText } from "@mui/material";
-import { useState, useEffect } from "react";
+import { Box, Typography, TextField, Button, List, ListItem, ListItemText } from "@mui/material"
+import { useState, useEffect } from "react"
 
 interface ImageTextExerciseProps {
     imageUrl: string
@@ -69,11 +69,11 @@ const ImageTextExercise: React.FC<ImageTextExerciseProps> = ({ imageUrl, correct
     }
 
     return (
-        <Box>
-            <Box>
+        <Box sx={{ padding: '20px', backgroundColor: '#003974', color: '#fff', borderRadius: '8px' }}>
+            <Box sx={{ textAlign: 'center' }}>
                 <img src={imageUrl} alt="Imagem" width={200} height="auto" />
             </Box>
-            <Box>
+            <Box sx={{ mt: 2, mb: 2 }}>
                 <TextField
                     id="user-answer"
                     label="Resposta"
@@ -82,14 +82,40 @@ const ImageTextExercise: React.FC<ImageTextExerciseProps> = ({ imageUrl, correct
                     value={userAnswer}
                     onChange={handleChange}
                     onKeyPress={handleKeyPress}
+                    sx={{
+                        backgroundColor: '#fff',
+                        borderRadius: '8px',
+                        '& .MuiOutlinedInput-root': {
+                            '& fieldset': {
+                                borderColor: '#005CBA',
+                            },
+                            '&:hover fieldset': {
+                                borderColor: '#42ACFF',
+                            },
+                            '&.Mui-focused fieldset': {
+                                borderColor: '#03C8FF',
+                            },
+                        },
+                    }}
                 />
-                <Button variant="contained" onClick={handleSubmit}>Enviar</Button>
+                <Button
+                    variant="contained"
+                    onClick={handleSubmit}
+                    sx={{
+                        mt: 2,
+                        backgroundColor: '#005CBA',
+                        '&:hover': { backgroundColor: '#003974' },
+                        color: '#fff',
+                    }}
+                >
+                    Enviar
+                </Button>
             </Box>
             <Box>
                 <Typography variant="h5">Respostas:</Typography>
                 <List>
                     {items.map((item, index) => (
-                        <ListItem key={index} sx={{ color: item.correct ? 'green' : 'red' }}>
+                        <ListItem key={index} sx={{ color: item.correct ? '#42ACFF' : '#FF0000' }}>
                             <ListItemText primary={item.text} />
                         </ListItem>
                     ))}
@@ -107,12 +133,24 @@ const ImageTextExercise: React.FC<ImageTextExerciseProps> = ({ imageUrl, correct
                         backgroundColor: 'rgba(0, 0, 0, 0.7)',
                         color: 'white',
                         padding: '20px',
-                        textAlign: 'center'
+                        textAlign: 'center',
+                        borderRadius: '8px'
                     }}
                 >
                     <Typography variant="h4">Parabéns!</Typography>
                     <Typography variant="h5">Tempo decorrido: {timer} segundos</Typography>
-                    <Button variant="contained" onClick={handleNext}>Voltar a página inicial</Button>
+                    <Button
+                        variant="contained"
+                        onClick={handleNext}
+                        sx={{
+                            mt: 2,
+                            backgroundColor: '#005CBA',
+                            '&:hover': { backgroundColor: '#003974' },
+                            color: '#fff',
+                        }}
+                    >
+                        Voltar a página inicial
+                    </Button>
                 </Box>
             )}
         </Box>

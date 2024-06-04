@@ -273,7 +273,7 @@ export default function Exercise({ params, searchParams }: PageProps) {
   }
 
     return (
-      <Box>
+      <Box sx={{ padding: '20px', backgroundColor: '#003974', color: '#fff', borderRadius: '8px' }}>
         <Box>
           {showOpeningScreen ? (
               <OpeningScreen onContinue={handleContinue} onBook={handleBook} onVideo={handleVideo} options={[1, 2, 3]} />
@@ -287,8 +287,8 @@ export default function Exercise({ params, searchParams }: PageProps) {
                 )}
                 {exercise.audio && (
                     <Box sx={{ position: 'relative', zIndex: 2 }}>
-                        <Button sx={{ position: 'relative', zIndex: 2 }} onClick={() => playAudio(1)}>Play Normal</Button>
-                        <Button sx={{ position: 'relative', zIndex: 2 }} onClick={() => playAudio(1.5)}>Play 1.5x</Button>
+                        <Button sx={{ position: 'relative', zIndex: 2, backgroundColor: '#FF6F00', color: '#fff' }} onClick={() => playAudio(1)}>Play Normal</Button>
+                        <Button sx={{ position: 'relative', zIndex: 2, backgroundColor: '#FF6F00', color: '#fff' }} onClick={() => playAudio(1.5)}>Play 1.5x</Button>
                         {audioPlaying && (
                             <audio controls>
                                 <source src={exercise.audio} type="audio/mpeg" />
@@ -297,7 +297,7 @@ export default function Exercise({ params, searchParams }: PageProps) {
                         )}
                     </Box>
                 )}
-                <Button sx={{ zIndex: 2 }} onClick={() => router.push('/?menu=1')}>Go Back</Button>
+                <Button sx={{ zIndex: 2, backgroundColor: '#FF6F00', color: '#fff' }} onClick={() => router.push('/?menu=1')}>Go Back</Button>
                 <Typography>{language}</Typography>
                 <Typography>{module}</Typography>
                 {exercise.type === 1 ? (
@@ -310,7 +310,7 @@ export default function Exercise({ params, searchParams }: PageProps) {
                 )}
                 <Box>
                     {exercise.words.map((word, index) => (
-                        <Button key={index} onClick={() => handleWordClick(word)}>{word}</Button>
+                        <Button key={index} onClick={() => handleWordClick(word)} sx={{ backgroundColor: '#FF6F00', color: '#fff', margin: '5px' }}>{word}</Button>
                     ))}
                 </Box>
               </Box>
@@ -321,7 +321,7 @@ export default function Exercise({ params, searchParams }: PageProps) {
                       bottom: 0,
                       left: 0,
                       width: '98.7%',
-                      backgroundColor: error ? 'red' : 'green',
+                      backgroundColor: error ? '#E64A19' : '#388E3C',
                       color: 'white',
                       textAlign: 'center',
                       padding: '10px',
