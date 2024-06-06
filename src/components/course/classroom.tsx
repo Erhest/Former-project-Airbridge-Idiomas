@@ -1,12 +1,19 @@
 import React, { useState, useEffect } from "react"
 import { Box, Button, Typography, Grid } from "@mui/material"
-import Videos from "./Videos"
+import Videos from "./videos"
 
 interface ClassroomProps {
-    level: string | string[] | undefined
+    classRoom: { level: number, videoCount: number }
+    goBack: () => void
 }
 
-const Classroom: React.FC<ClassroomProps> = ({ level }) => {
+const levels = [
+    "Basic 1", "Basic 2", "Basic 3",
+    "Intermediate 1", "Intermediate 2", "Intermediate 3",
+    "Advanced 1", "Advanced 2", "Advanced 3"
+]
+
+const Classroom: React.FC<ClassroomProps> = ({ classRoom, goBack }) => {
     const [lastLevel, setLastLevel] = useState<number | null>(null)
     const [selectedVideo, setSelectedVideo] = useState<number | null>(null)
 
@@ -28,9 +35,7 @@ const Classroom: React.FC<ClassroomProps> = ({ level }) => {
         setSelectedVideo(index)
     }
 
-    const goBack = () => {
-        setSelectedVideo(null)
-    }
+    const levelName = levels[classRoom.level - 1] // Ajuste para exibir o nome correto do nível
 
     return (
         selectedVideo === null ? (
@@ -55,7 +60,7 @@ const Classroom: React.FC<ClassroomProps> = ({ level }) => {
                     <Box component="img" src="/path/to/icon.png" alt="Icon" sx={{ width: '40px', height: '40px' }} />
                 </Box>
 
-                <Typography variant="h5" sx={{ mb: 2 }}>Basic {level}</Typography>
+                <Typography variant="h5" sx={{ mb: 2 }}>{levelName}</Typography>
                 <Button variant="contained" sx={{ mb: 4, bgcolor: '#005CBA', '&:hover': { bgcolor: '#003974' } }}>Download PDF</Button>
 
                 <Typography variant="body1" sx={{ mb: 2 }}>
@@ -67,7 +72,7 @@ const Classroom: React.FC<ClassroomProps> = ({ level }) => {
                 </Typography>
 
                 <Grid container spacing={2}>
-                    {[...Array(32)].map((_, index) => (
+                    {[...Array(classRoom.videoCount)].map((_, index) => (
                         <Grid item xs={4} sm={2} key={index}>
                             <Button
                                 variant="contained"
@@ -118,7 +123,7 @@ const Classroom: React.FC<ClassroomProps> = ({ level }) => {
                 </Box>
             </Box>
         ) : (
-            <Videos level={level} goBack={goBack} videoIndex={selectedVideo} />
+            <Videos level={levelName} goBack={goBack} videoIndex={selectedVideo} />
         )
     )
 }
