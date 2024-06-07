@@ -8,6 +8,7 @@ import FitnessCenterRoundedIcon from '@mui/icons-material/FitnessCenterRounded';
 import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
 import EmojiEventsRoundedIcon from '@mui/icons-material/EmojiEventsRounded';
 import PersonRoundedIcon from '@mui/icons-material/PersonRounded';
+import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 
 import Course from "@/components/course/page";
 import Exercise from "@/components/exercises/page";
@@ -16,6 +17,7 @@ import Perfil from "@/components/perfil/page";
 import HomeComponent from "@/components/home/page";
 import Header from "@/components/header/page";
 import Account from '@/components/account/page'
+import Admin from '@/components/admin/page';
 
 const indexMenu = ['course', 'exercise', 'home', 'challenge', 'perfil']
 
@@ -68,6 +70,10 @@ export default function Home({ params, searchParams }: PageProps) {
           < Perfil />
         }
         {
+          page == 99 &&
+          < Admin />
+        }
+        {
           !page && page !== 0 &&
           <HomeComponent />
         }
@@ -109,6 +115,12 @@ export default function Home({ params, searchParams }: PageProps) {
           onClick={() => handleUpdatePage(4)}
         >
           <PersonRoundedIcon fontSize="large" />
+        </Button>
+        <Button
+          fullWidth
+          onClick={() => handleUpdatePage(99)}
+        >
+          <AdminPanelSettingsIcon fontSize="large" />
         </Button>
       </Box>
     </Box>
