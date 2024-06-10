@@ -124,5 +124,5 @@ export default function Home({ params, searchParams }: PageProps) {
         </Button>
       </Box>
     </Box>
-  );
+  )
 }

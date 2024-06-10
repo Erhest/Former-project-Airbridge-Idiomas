@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Drawer, AppBar, Toolbar, List, Typography, Divider, ListItem, ListItemIcon, ListItemText, CssBaseline, IconButton } from '@mui/material';
-import { Menu as MenuIcon, Inbox as InboxIcon, Mail as MailIcon } from '@mui/icons-material';
+import { Menu as MenuIcon, Inbox as InboxIcon, Mail as MailIcon, ChevronLeft as ChevronLeftIcon } from '@mui/icons-material';
 import { styled } from '@mui/system';
+import { useTheme } from '@mui/material/styles';
+import useMediaQuery from '@mui/material/useMediaQuery';
 
-const drawerWidth = 240;
+const drawerWidth = 240
 
 const Root = styled('div')({
   display: 'flex',
@@ -13,24 +15,33 @@ const AppBarStyled = styled(AppBar)({
   zIndex: 1201,
 })
 
-const DrawerStyled = styled(Drawer)({
+const DrawerStyled = styled(Drawer)(({ theme, open }) => ({
   width: drawerWidth,
   flexShrink: 0,
   '& .MuiDrawer-paper': {
     width: drawerWidth,
+    [theme.breakpoints.up('sm')]: {
+      position: 'relative',
+    },
   },
-})
+}))
 
-const Content = styled('main')({
+const Content = styled('main')(({ theme }) => ({
   flexGrow: 1,
-  padding: '24px',
-})
+  padding: theme.spacing(3),
+}))
 
-const ToolbarStyled = styled('div')({
-  minHeight: '64px',
-})
+const ToolbarStyled = styled('div')(({ theme }) => theme?.mixins?.toolbar)
 
 function Admin() {
+  const [open, setOpen] = useState(false)
+  const theme = useTheme()
+  const isSmUp = useMediaQuery(theme.breakpoints.up('sm'))
+
+  const handleDrawerToggle = () => {
+    setOpen(!open);
+  }
+
   return (
     <Root>
       <CssBaseline />
@@ -40,6 +51,8 @@ function Admin() {
             color="inherit"
             aria-label="open drawer"
             edge="start"
+            onClick={handleDrawerToggle}
+            sx={{ display: { sm: 'none' } }}
           >
             <MenuIcon />
           </IconButton>
@@ -49,12 +62,18 @@ function Admin() {
         </Toolbar>
       </AppBarStyled>
       <DrawerStyled
-        variant="permanent"
+        variant={isSmUp ? "permanent" : "temporary"}
+        open={open}
+        onClose={handleDrawerToggle}
       >
-        <ToolbarStyled />
+        <ToolbarStyled>
+          <IconButton onClick={handleDrawerToggle}>
+            <ChevronLeftIcon />
+          </IconButton>
+        </ToolbarStyled>
         <Divider />
         <List>
-          {['Inbox', 'Starred', 'Send email', 'Drafts'].map((text, index) => (
+          {['Alunos', 'Aulas', 'Aulas ao vivo', 'Questões'].map((text, index) => (
             <ListItem button key={text}>
               <ListItemIcon>{index % 2 === 0 ? <InboxIcon /> : <MailIcon />}</ListItemIcon>
               <ListItemText primary={text} />
@@ -63,7 +82,7 @@ function Admin() {
         </List>
         <Divider />
         <List>
-          {['All mail', 'Trash', 'Spam'].map((text, index) => (
+          {['Professores', 'Pagamentos', 'Desafio'].map((text, index) => (
             <ListItem button key={text}>
               <ListItemIcon>{index % 2 === 0 ? <InboxIcon /> : <MailIcon />}</ListItemIcon>
               <ListItemText primary={text} />
