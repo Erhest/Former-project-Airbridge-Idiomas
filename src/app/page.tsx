@@ -1,7 +1,7 @@
 "use client"
 // import styles from "./page.module.css";
 import { Box, Button, Typography } from '@mui/material';
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 
 import SchoolRoundedIcon from '@mui/icons-material/SchoolRounded';
 import FitnessCenterRoundedIcon from '@mui/icons-material/FitnessCenterRounded';
@@ -18,6 +18,7 @@ import HomeComponent from "@/components/home/page";
 import Header from "@/components/header/page";
 import Account from '@/components/account/page'
 import Admin from '@/components/admin/page';
+import { UserContext } from '@/contexts/UserProvider';
 
 const indexMenu = ['course', 'exercise', 'home', 'challenge', 'perfil']
 
@@ -28,7 +29,8 @@ interface PageProps {
 
 export default function Home({ params, searchParams }: PageProps) {
   const { menu } = searchParams
-  const [user, setUser] = useState(true)
+  // const { user, logoutUser, updataUser } = useContext(UserContext)
+  const user = true
   const [contador, setContador] = useState(true)
   const [page, setPage] = useState(indexMenu[menu] ? menu : 2)
 
@@ -37,12 +39,14 @@ export default function Home({ params, searchParams }: PageProps) {
     setPage(number)
   }
 
+  // if (!user._id)
   if (!user)
     return < Account />
 
   return (
     <Box >
       <Header />
+      
       <Box
         component='main'
         sx={{
@@ -78,6 +82,8 @@ export default function Home({ params, searchParams }: PageProps) {
           <HomeComponent />
         }
       </Box>
+      <Button onClick={() => updataUser()}>AtualizarUser</Button>
+      <Button onClick={() => logoutUser()}>LogOut</Button>
       {/* Menu */}
       <Box
         component='nav'
