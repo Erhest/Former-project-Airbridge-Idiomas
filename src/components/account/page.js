@@ -1,9 +1,11 @@
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
 import { Box, Button, TextField, Typography } from '@mui/material'
 import Google from '../google/page'
 import axiosInstance from '../../../axios'
+import { UserContext } from '@/contexts/UserProvider'
 
 const Login = () => {
+    const {loginUser} = useContext(UserContext)
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [isLogin, setIsLogin] = useState(true)
@@ -44,7 +46,7 @@ const Login = () => {
             passwordGoogle: data.aud
         }
         console.log(body)
-        const response = await axiosInstance.post(`/user/register`, body)
+        const response = await axiosInstance.post(`/auth/register`, body)
         console.log(response)
     }
 
@@ -53,9 +55,8 @@ const Login = () => {
             username: data.email,
             password: data.aud
         }
-        console.log(body)
-        const response = await axiosInstance.post(`/user/auth`, body)
-        console.log(response)
+        const response = await axiosInstance.post(`/auth`, body)
+        loginUser(response.data.user, response.data.token)
     }
 
     const handleForgotPassword = () => {

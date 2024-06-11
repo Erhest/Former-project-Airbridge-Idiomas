@@ -2,10 +2,20 @@ const express = require('express');
 const router = express.Router();
 const User = require('../models/User')
 const bcrypt = require("bcryptjs")
+const jwt = require('jsonwebtoken');
+const authConfig = require('../../db/config.json')
+const middlewares = require('../middlewares/auth')
+
+function gerationToken(params = {}) {
+  return jwt.sign(params, authConfig.secret, {
+    expiresIn: 86400,
+  });
+};
+
 
 module.exports = function async() {
 
-  router.get('/', async (req, res) => {
+  router.get('/', middlewares, async (req, res) => {
     const users = await User.find().limit(10)
     res.json({ info: 'funcionou', users });
   });
@@ -49,7 +59,8 @@ module.exports = function async() {
       if (finded) {
         user.password = undefined
         user.passwordGoogle = undefined
-        return res.status(200).json({ data: user });
+        const token = gerationToken({ id: user._id })
+        return res.status(200).json({ user, token });
       } else {
         return res.status(401).json({ msg: "Usuário desconhecido!" });
       }
