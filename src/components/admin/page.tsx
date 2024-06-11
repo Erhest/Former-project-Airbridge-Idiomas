@@ -5,7 +5,7 @@ import { styled } from '@mui/system';
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 
-// Import your components
+// Imports
 import Alunos from './alunos.admin/page';
 import Aulas from './aulas.admin/page';
 import AulasAoVivo from './aulasAoVivo.admin/page';
@@ -56,7 +56,7 @@ function Admin() {
   const handleComponentChange = (component) => {
     setSelectedComponent(component)
     if (!isSmUp) {
-      setOpen(false); // Close drawer on small screens after selection
+      setOpen(false)
     }
   }
 
