@@ -5,6 +5,16 @@ import { styled } from '@mui/system';
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 
+// Import your components
+import Alunos from './alunos.admin/page';
+import Aulas from './aulas.admin/page';
+import AulasAoVivo from './aulasAoVivo.admin/page';
+import Questoes from './questoes.admin/page';
+import Professores from './professores.admin/page';
+import Challenge from './challenge.admin/page';
+import Pagamentos from './pagamento.admin/page';
+
+
 const drawerWidth = 240
 
 const Root = styled('div')({
@@ -35,11 +45,19 @@ const ToolbarStyled = styled('div')(({ theme }) => theme?.mixins?.toolbar)
 
 function Admin() {
   const [open, setOpen] = useState(false)
+  const [selectedComponent, setSelectedComponent] = useState(<Alunos />)
   const theme = useTheme()
   const isSmUp = useMediaQuery(theme.breakpoints.up('sm'))
 
   const handleDrawerToggle = () => {
-    setOpen(!open);
+    setOpen(!open)
+  }
+
+  const handleComponentChange = (component) => {
+    setSelectedComponent(component)
+    if (!isSmUp) {
+      setOpen(false); // Close drawer on small screens after selection
+    }
   }
 
   return (
@@ -73,28 +91,42 @@ function Admin() {
         </ToolbarStyled>
         <Divider />
         <List>
-          {['Alunos', 'Aulas', 'Aulas ao vivo', 'Questões'].map((text, index) => (
-            <ListItem button key={text}>
-              <ListItemIcon>{index % 2 === 0 ? <InboxIcon /> : <MailIcon />}</ListItemIcon>
-              <ListItemText primary={text} />
-            </ListItem>
-          ))}
+          <ListItem button onClick={() => handleComponentChange(<Alunos />)}>
+            <ListItemIcon><InboxIcon /></ListItemIcon>
+            <ListItemText primary="Alunos" />
+          </ListItem>
+          <ListItem button onClick={() => handleComponentChange(<Aulas />)}>
+            <ListItemIcon><MailIcon /></ListItemIcon>
+            <ListItemText primary="Aulas" />
+          </ListItem>
+          <ListItem button onClick={() => handleComponentChange(<AulasAoVivo />)}>
+            <ListItemIcon><InboxIcon /></ListItemIcon>
+            <ListItemText primary="Aulas ao vivo" />
+          </ListItem>
+          <ListItem button onClick={() => handleComponentChange(<Questoes />)}>
+            <ListItemIcon><MailIcon /></ListItemIcon>
+            <ListItemText primary="Questões" />
+          </ListItem>
         </List>
         <Divider />
         <List>
-          {['Professores', 'Pagamentos', 'Desafio'].map((text, index) => (
-            <ListItem button key={text}>
-              <ListItemIcon>{index % 2 === 0 ? <InboxIcon /> : <MailIcon />}</ListItemIcon>
-              <ListItemText primary={text} />
-            </ListItem>
-          ))}
+          <ListItem button onClick={() => handleComponentChange(<Professores />)}>
+            <ListItemIcon><InboxIcon /></ListItemIcon>
+            <ListItemText primary="Professores" />
+          </ListItem>
+          <ListItem button onClick={() => handleComponentChange(<Pagamentos />)}>
+            <ListItemIcon><MailIcon /></ListItemIcon>
+            <ListItemText primary="Pagamentos" />
+          </ListItem>
+          <ListItem button onClick={() => handleComponentChange(<Challenge />)}>
+            <ListItemIcon><InboxIcon /></ListItemIcon>
+            <ListItemText primary="Desafio" />
+          </ListItem>
         </List>
       </DrawerStyled>
       <Content>
         <ToolbarStyled />
-        <Typography paragraph>
-          Conteúdo principal aqui.
-        </Typography>
+        {selectedComponent}
       </Content>
     </Root>
   )

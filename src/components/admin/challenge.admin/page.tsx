@@ -1,9 +1,9 @@
 import React from 'react'
 
-const page = () => {
+const Challenge = () => {
   return (
-    <div>page</div>
+    <div>Challenge</div>
   )
 }
 
-export default page
+export default Challenge

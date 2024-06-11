@@ -1,9 +1,12 @@
 import React from 'react'
 
-const page = () => {
+const Alunos = () => {
   return (
-    <div>page</div>
+    <div>
+      <h1>Alunos</h1>
+      <p>Conteúdo da página de Alunos</p>
+    </div>
   )
 }
 
-export default page
+export default Alunos

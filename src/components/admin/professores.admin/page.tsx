@@ -1,9 +1,9 @@
 import React from 'react'
 
-const page = () => {
+const Professores = () => {
   return (
-    <div>page</div>
+    <div>Professores</div>
   )
 }
 
-export default page
+export default Professores
