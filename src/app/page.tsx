@@ -29,8 +29,7 @@ interface PageProps {
 
 export default function Home({ params, searchParams }: PageProps) {
   const { menu } = searchParams
-  // const { user, logoutUser, updataUser } = useContext(UserContext)
-  const user = true
+  const { user, logoutUser, getUser } = useContext(UserContext)
   const [contador, setContador] = useState(true)
   const [page, setPage] = useState(indexMenu[menu] ? menu : 2)
 
@@ -39,14 +38,12 @@ export default function Home({ params, searchParams }: PageProps) {
     setPage(number)
   }
 
-  // if (!user._id)
-  if (!user)
+  if (!user._id)
     return < Account />
 
   return (
     <Box >
       <Header />
-      
       <Box
         component='main'
         sx={{
@@ -82,7 +79,28 @@ export default function Home({ params, searchParams }: PageProps) {
           <HomeComponent />
         }
       </Box>
-      <Button onClick={() => updataUser()}>AtualizarUser</Button>
+      {
+        user?.psw === 999 &&
+        < Button
+          component="label"
+          variant="contained"
+          startIcon={<AdminPanelSettingsIcon />}
+          onClick={() => setPage(99)}
+        >
+          Painel de Controle
+        </Button>
+      }
+      {
+        user?.teacher &&
+        < Button
+          component="label"
+          variant="contained"
+          startIcon={<AdminPanelSettingsIcon />}  
+          onClick={() => setPage(99)}
+        >
+          Teacher
+        </Button>
+      }
       <Button onClick={() => logoutUser()}>LogOut</Button>
       {/* Menu */}
       <Box
@@ -122,13 +140,7 @@ export default function Home({ params, searchParams }: PageProps) {
         >
           <PersonRoundedIcon fontSize="large" />
         </Button>
-        <Button
-          fullWidth
-          onClick={() => handleUpdatePage(99)}
-        >
-          <AdminPanelSettingsIcon fontSize="large" />
-        </Button>
       </Box>
-    </Box>
+    </Box >
   )
 }
