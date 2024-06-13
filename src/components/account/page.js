@@ -1,40 +1,67 @@
-import React, { useContext, useState } from 'react'
-import { Box, Button, TextField, Typography } from '@mui/material'
-import Google from '../google/page'
-import axiosInstance from '../../../axios'
-import { UserContext } from '@/contexts/UserProvider'
+import React, { useContext, useState } from 'react';
+import { Box, Button, TextField, Typography } from '@mui/material';
+import Google from '../google/page';
+import axiosInstance from '../../../axios';
+import { UserContext } from '@/contexts/UserProvider';
 
 const Login = () => {
-    const {loginUser} = useContext(UserContext)
-    const [email, setEmail] = useState('')
-    const [password, setPassword] = useState('')
-    const [isLogin, setIsLogin] = useState(true)
-    const [isForgotPassword, setIsForgotPassword] = useState(false)
-    const [error, setError] = useState('')
+    const { loginUser } = useContext(UserContext);
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [isLogin, setIsLogin] = useState(true);
+    const [isForgotPassword, setIsForgotPassword] = useState(false);
+    const [error, setError] = useState('');
+
+    const validateEmail = (email) => {
+        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return re.test(email);
+    };
 
     const handleLogin = () => {
         if (!email || !password) {
-            setError('Por favor, preencha todos os campos.')
-            return
+            setError('Por favor, preencha todos os campos.');
+            return;
         }
-        console.log('Fazendo login com:', email, password)
-    }
+        if (!validateEmail(email)) {
+            setError('Por favor, insira um e-mail válido.');
+            return;
+        }
+        console.log('Fazendo login com:', email, password);
+        // Login logic here
+        if (email === 'admin@admin.com' && password === 'admin123') {
+            console.log('Login de admin bem-sucedido');
+            // Mock admin login
+            loginUser({ email: 'admin@admin.com', role: 'admin' }, 'mockToken');
+        } else {
+            console.log('Credenciais inválidas');
+            setError('E-mail ou senha inválidos.');
+        }
+    };
 
     const handleRegister = () => {
         if (!email || !password) {
-            setError('Por favor, preencha todos os campos.')
-            return
+            setError('Por favor, preencha todos os campos.');
+            return;
         }
-        console.log('Registrando usuário com:', email, password)
+        if (!validateEmail(email)) {
+            setError('Por favor, insira um e-mail válido.');
+            return;
+        }
+        if (password.length < 6) {
+            setError('A senha deve ter no mínimo 6 caracteres.');
+            return;
+        }
+        console.log('Registrando usuário com:', email, password);
+        // Register logic here
     }
 
     const handleGoogle = (data) => {
         if (isLogin) {
-            handleLoginWithGoogle(data)
+            handleLoginWithGoogle(data);
         } else {
-            handleRegisterWithGoogle(data)
+            handleRegisterWithGoogle(data);
         }
-    }
+    };
 
     const handleRegisterWithGoogle = async (data) => {
         const body = {
@@ -44,30 +71,30 @@ const Login = () => {
             email: data.email,
             emailVerified: data.email_verified,
             passwordGoogle: data.aud
-        }
-        console.log(body)
-        const response = await axiosInstance.post(`/auth/register`, body)
-        console.log(response)
-    }
+        };
+        console.log(body);
+        const response = await axiosInstance.post(`/auth/register`, body);
+        console.log(response);
+    };
 
     const handleLoginWithGoogle = async (data) => {
         const body = {
             username: data.email,
             password: data.aud
-        }
-        const response = await axiosInstance.post(`/auth`, body)
-        loginUser(response.data.user, response.data.token)
-    }
+        };
+        const response = await axiosInstance.post(`/auth`, body);
+        loginUser(response.data.user, response.data.token);
+    };
 
     const handleForgotPassword = () => {
         if (!email) {
-            setError('Por favor, preencha o campo de e-mail.')
-            return
+            setError('Por favor, preencha o campo de e-mail.');
+            return;
         }
-        console.log('Enviando e-mail de recuperação para:', email)
-        setIsForgotPassword(false)
-        setIsLogin(true)
-    }
+        console.log('Enviando e-mail de recuperação para:', email);
+        setIsForgotPassword(false);
+        setIsLogin(true);
+    };
 
     return (
         <Box
