@@ -30,37 +30,38 @@ const Service = {
         document.cookie = name + "=" + value + ";" + expires + ";path=/";
     },
 
-    // getCookie: function (name) {
-    //     const cookieName = name + "=";
-    //     const decodedCookie = decodeURIComponent(document.cookie);
-    //     const cookieArray = decodedCookie.split(';');
-    //     for (let i = 0; i < cookieArray.length; i++) {
-    //         let cookie = cookieArray[i];
-    //         while (cookie.charAt(0) === ' ') {
-    //             cookie = cookie.substring(1);
-    //         }
-    //         if (cookie.indexOf(cookieName) === 0) {
-    //             return cookie.substring(cookieName.length, cookie.length);
-    //         }
-    //     }
-    //     return "";
-    // },
-
     getCookie: function (name) {
         const cookieName = name + "=";
         const decodedCookie = decodeURIComponent(document.cookie);
         const cookieArray = decodedCookie.split(';');
         for (let i = 0; i < cookieArray.length; i++) {
-            let cookie = cookieArray[i].trim(); // Remove espaços extras
-            if (cookie.indexOf(cookieName) == 0) {
+            let cookie = cookieArray[i];
+            while (cookie.charAt(0) === ' ') {
+                cookie = cookie.substring(1);
+            }
+            if (cookie.indexOf(cookieName) === 0) {
                 return cookie.substring(cookieName.length, cookie.length);
             }
         }
-        return null;
+        return "";
     },
 
     deleteCookie: function (name) {
         document.cookie = name + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    },
+
+    generateHashDeCaracteres: function (size = 6){
+        // Definir os caracteres permitidos
+        const caracteres = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+        let hash = '';
+    
+        // Gerar a hash de 6 caracteres
+        for (let i = 0; i < size; i++) {
+            const randomIndex = Math.floor(Math.random() * caracteres.length);
+            hash += caracteres[randomIndex];
+        }
+    
+        return hash;
     },
 
     delay: function (dl = 3000) {

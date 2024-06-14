@@ -3,56 +3,74 @@ import { Box, Button, TextField, Typography } from '@mui/material';
 import Google from '../google/page';
 import axiosInstance from '../../../axios';
 import { UserContext } from '@/contexts/UserProvider';
+import Service from '@/services/Service';
 
 const Login = () => {
-    const { loginUser } = useContext(UserContext);
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [isLogin, setIsLogin] = useState(true);
-    const [isForgotPassword, setIsForgotPassword] = useState(false);
-    const [error, setError] = useState('');
+    const services = Service;
+    const { loginUser } = useContext(UserContext)
+    const [email, setEmail] = useState('')
+    const [password, setPassword] = useState('')
+    const [confirmPassword, setConfirmPassword] = useState('')
+    const [isLogin, setIsLogin] = useState(true)
+    const [isForgotPassword, setIsForgotPassword] = useState(false)
+    const [error, setError] = useState('')
 
     const validateEmail = (email) => {
-        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        return re.test(email);
-    };
+        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+        return re.test(String(email).toLowerCase())
+    }
 
-    const handleLogin = () => {
+    const handleLogin = async () => {
         if (!email || !password) {
-            setError('Por favor, preencha todos os campos.');
-            return;
+            setError('Por favor, preencha todos os campos.')
+            return
         }
         if (!validateEmail(email)) {
-            setError('Por favor, insira um e-mail válido.');
-            return;
+            setError('Por favor, insira um e-mail válido.')
+            return
         }
-        console.log('Fazendo login com:', email, password);
-        // Login logic here
+
         if (email === 'admin@admin.com' && password === 'admin123') {
-            console.log('Login de admin bem-sucedido');
+            console.log('Login de admin bem-sucedido')
             // Mock admin login
-            loginUser({ email: 'admin@admin.com', role: 'admin' }, 'mockToken');
+            loginUser({ email: 'admin@admin.com', role: 'admin' }, 'mockToken')
         } else {
-            console.log('Credenciais inválidas');
-            setError('E-mail ou senha inválidos.');
+            console.log('Credenciais inválidas')
+            setError('E-mail ou senha inválidos.')
         }
-    };
 
-    const handleRegister = () => {
-        if (!email || !password) {
-            setError('Por favor, preencha todos os campos.');
-            return;
+        console.log('Fazendo login com:', email, password);
+    }
+
+    const handleRegister = async () => {
+        if (!email || !password || !confirmPassword) {
+            setError('Por favor, preencha todos os campos.')
+            return
+        } else if (password !== confirmPassword) {
+            setError('Senhas devem ser iguais')
+            return
+        } else if (!validateEmail(email)) {
+            setError('Por favor, insira um e-mail válido.')
+            return
+        } else if (password.length < 6) {
+            setError('A senha deve ter no mínimo 6 caracteres.')
+            return
         }
-        if (!validateEmail(email)) {
-            setError('Por favor, insira um e-mail válido.');
-            return;
+
+        const hash = services.generateHashDeCaracteres();
+        try {
+            const body = {
+                name: `${email.split("@")[0]}-${hash}`,
+                username: `${email.split("@")[0]}-${hash}`,
+                email: email,
+                password: password
+            }
+            console.log(body);
+            const response = await axiosInstance.post(`/auth/register`, body);
+            console.log(response);
+        } catch (error) {
+            console.log(error);
         }
-        if (password.length < 6) {
-            setError('A senha deve ter no mínimo 6 caracteres.');
-            return;
-        }
-        console.log('Registrando usuário com:', email, password);
-        // Register logic here
     }
 
     const handleGoogle = (data) => {
@@ -61,7 +79,7 @@ const Login = () => {
         } else {
             handleRegisterWithGoogle(data);
         }
-    };
+    }
 
     const handleRegisterWithGoogle = async (data) => {
         const body = {
@@ -71,20 +89,24 @@ const Login = () => {
             email: data.email,
             emailVerified: data.email_verified,
             passwordGoogle: data.aud
-        };
+        }
         console.log(body);
         const response = await axiosInstance.post(`/auth/register`, body);
         console.log(response);
-    };
+    }
 
     const handleLoginWithGoogle = async (data) => {
         const body = {
             username: data.email,
             password: data.aud
-        };
-        const response = await axiosInstance.post(`/auth`, body);
-        loginUser(response.data.user, response.data.token);
-    };
+        }
+        try {
+            const response = await axiosInstance.post(`/auth`, body);
+            loginUser(response.data.user, response.data.token);
+        } catch (error) {
+            console.log(error);
+        }
+    }
 
     const handleForgotPassword = () => {
         if (!email) {
@@ -94,7 +116,7 @@ const Login = () => {
         console.log('Enviando e-mail de recuperação para:', email);
         setIsForgotPassword(false);
         setIsLogin(true);
-    };
+    }
 
     return (
         <Box
@@ -123,7 +145,7 @@ const Login = () => {
                             fullWidth
                             margin="normal"
                             value={email}
-                            onChange={(e) => setEmail(e.target.value)}
+                            onChange={(e) => setEmail(e.target.value.trim())}
                         />
                         <TextField
                             label="Senha"
@@ -132,8 +154,21 @@ const Login = () => {
                             margin="normal"
                             type="password"
                             value={password}
-                            onChange={(e) => setPassword(e.target.value)}
+                            onChange={(e) => setPassword(e.target.value.trim())}
                         />
+                        {
+                            !isLogin &&
+                            <TextField
+                                label="Confirme a senha"
+                                variant="outlined"
+                                fullWidth
+                                margin="normal"
+                                type="password"
+                                value={confirmPassword}
+                                onChange={(e) => setConfirmPassword(e.target.value.trim())}
+                            />
+                        }
+
                         <Button
                             variant="contained"
                             sx={{

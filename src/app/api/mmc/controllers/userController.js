@@ -30,7 +30,7 @@ module.exports = function async() {
       const user = await newUser.save();
       user.password = undefined
       user.passwordGoogle = undefined
-      res.status(200).json({ data: user });
+      res.status(200).json(user);
 
     } catch (error) {
       console.log(error)
