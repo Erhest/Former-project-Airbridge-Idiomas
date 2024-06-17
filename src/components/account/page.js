@@ -1,12 +1,13 @@
+// login.js
 import React, { useContext, useState } from 'react';
 import { Box, Button, TextField, Typography } from '@mui/material';
 import Google from '../google/page';
 import axiosInstance from '../../../axios';
-import { UserContext } from '@/contexts/UserProvider';
+import { UserContext } from '@/contexts/PageProvider';
 import Service from '@/services/Service';
 
 const Login = () => {
-    const services = Service;
+    const services = Service
     const { loginUser } = useContext(UserContext)
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
@@ -16,11 +17,13 @@ const Login = () => {
     const [error, setError] = useState('')
 
     const validateEmail = (email) => {
-        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         return re.test(String(email).toLowerCase())
     }
 
     const handleLogin = async () => {
+        setError('')
+
         if (!email || !password) {
             setError('Por favor, preencha todos os campos.')
             return
@@ -29,32 +32,45 @@ const Login = () => {
             setError('Por favor, insira um e-mail válido.')
             return
         }
-
         if (email === 'admin@admin.com' && password === 'admin123') {
-            console.log('Login de admin bem-sucedido')
-            // Mock admin login
-            loginUser({ email: 'admin@admin.com', role: 'admin' }, 'mockToken')
-        } else {
-            console.log('Credenciais inválidas')
-            setError('E-mail ou senha inválidos.')
+            const adminUser = {
+                _id: 'admin-id',
+                email: 'admin@admin.com',
+                name: 'Admin User',
+                role: 'admin',
+            }
+            loginUser(adminUser, 'admin-token')
+            return
         }
 
-        console.log('Fazendo login com:', email, password);
+        try {
+            const body = { email, password };
+            const response = await axiosInstance.post('/auth/login', body)
+            loginUser(response.data.user, response.data.token);
+        } catch (error) {
+            console.error(error);
+            setError('E-mail ou senha inválidos.')
+        }
     }
 
     const handleRegister = async () => {
+        setError('');
+
         if (!email || !password || !confirmPassword) {
             setError('Por favor, preencha todos os campos.')
-            return
-        } else if (password !== confirmPassword) {
-            setError('Senhas devem ser iguais')
-            return
-        } else if (!validateEmail(email)) {
+            return;
+        }
+        if (password !== confirmPassword) {
+            setError('Senhas devem ser iguais.')
+            return;
+        }
+        if (!validateEmail(email)) {
             setError('Por favor, insira um e-mail válido.')
-            return
-        } else if (password.length < 6) {
+            return;
+        }
+        if (password.length < 6) {
             setError('A senha deve ter no mínimo 6 caracteres.')
-            return
+            return;
         }
 
         const hash = services.generateHashDeCaracteres();
@@ -62,14 +78,14 @@ const Login = () => {
             const body = {
                 name: `${email.split("@")[0]}-${hash}`,
                 username: `${email.split("@")[0]}-${hash}`,
-                email: email,
-                password: password
-            }
-            console.log(body);
-            const response = await axiosInstance.post(`/auth/register`, body);
-            console.log(response);
+                email,
+                password,
+            };
+            const response = await axiosInstance.post('/auth/register', body);
+            loginUser(response.data.user, response.data.token);
         } catch (error) {
-            console.log(error);
+            console.error(error);
+            setError('Erro ao registrar usuário.');
         }
     }
 
@@ -88,32 +104,39 @@ const Login = () => {
             username: data.given_name,
             email: data.email,
             emailVerified: data.email_verified,
-            passwordGoogle: data.aud
+            passwordGoogle: data.aud,
         }
-        console.log(body);
-        const response = await axiosInstance.post(`/auth/register`, body);
-        console.log(response);
+        try {
+            const response = await axiosInstance.post('/auth/register', body);
+            loginUser(response.data.user, response.data.token)
+        } catch (error) {
+            console.error(error);
+            setError('Erro ao registrar com Google.')
+        }
     }
 
     const handleLoginWithGoogle = async (data) => {
         const body = {
             username: data.email,
-            password: data.aud
+            password: data.aud,
         }
         try {
-            const response = await axiosInstance.post(`/auth`, body);
-            loginUser(response.data.user, response.data.token);
+            const response = await axiosInstance.post('/auth/login', body)
+            loginUser(response.data.user, response.data.token)
         } catch (error) {
-            console.log(error);
+            console.error(error);
+            setError('Erro ao fazer login com Google.')
         }
     }
 
     const handleForgotPassword = () => {
+        setError('')
+
         if (!email) {
-            setError('Por favor, preencha o campo de e-mail.');
+            setError('Por favor, preencha o campo de e-mail.')
             return;
         }
-        console.log('Enviando e-mail de recuperação para:', email);
+        console.log('Enviando e-mail de recuperação para:', email)
         setIsForgotPassword(false);
         setIsLogin(true);
     }
@@ -121,24 +144,34 @@ const Login = () => {
     return (
         <Box
             sx={{
-                width: '100vw', height: '100vh',
-                display: 'flex', justifyContent: 'center', alignItems: 'center',
-                backgroundColor: '#003974'
+                width: '100vw',
+                height: '100vh',
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                backgroundColor: '#003974',
             }}
         >
-            <Box sx={{ mx: 'auto', mt: 4, p: 2, border: '1px solid #ccc', borderRadius: 4, backgroundColor: '#fff', color: '#003974' }}>
+            <Box
+                sx={{
+                    mx: 'auto',
+                    mt: 4,
+                    p: 2,
+                    border: '1px solid #ccc',
+                    borderRadius: 4,
+                    backgroundColor: '#fff',
+                    color: '#003974',
+                }}
+            >
                 {!isForgotPassword ? (
                     <>
                         <Typography variant="h5" gutterBottom>
-                            {isLogin ? 'Login' : 'Cadastro'}
+                            {isLogin ? 'Entrar' : 'Registrar'}
                         </Typography>
-                        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', mt: 2 }}>
-                            <Google google={handleGoogle} />
-                        </Box>
-                        <Typography variant="body2" align="center" mt={2}>
-                            Ou
+                        <Google handleGoogle={handleGoogle} />
+                        <Typography variant="body1" align="center">
+                            {isLogin ? 'ou entre com seu e-mail' : 'ou registre-se com seu e-mail'}
                         </Typography>
-
                         <TextField
                             label="E-mail"
                             variant="outlined"
@@ -156,8 +189,7 @@ const Login = () => {
                             value={password}
                             onChange={(e) => setPassword(e.target.value.trim())}
                         />
-                        {
-                            !isLogin &&
+                        {!isLogin && (
                             <TextField
                                 label="Confirme a senha"
                                 variant="outlined"
@@ -167,15 +199,14 @@ const Login = () => {
                                 value={confirmPassword}
                                 onChange={(e) => setConfirmPassword(e.target.value.trim())}
                             />
-                        }
-
+                        )}
                         <Button
                             variant="contained"
                             sx={{
                                 backgroundColor: '#005CBA',
                                 '&:hover': { backgroundColor: '#003974' },
                                 color: '#fff',
-                                mt: 2
+                                mt: 2,
                             }}
                             fullWidth
                             onClick={isLogin ? handleLogin : handleRegister}
@@ -184,7 +215,9 @@ const Login = () => {
                         </Button>
                         {isLogin && (
                             <Typography variant="body2" align="center" mt={2}>
-                                <Button onClick={() => setIsForgotPassword(true)} sx={{ color: '#005CBA' }}>Esqueceu a senha?</Button>
+                                <Button onClick={() => setIsForgotPassword(true)} sx={{ color: '#005CBA' }}>
+                                    Esqueceu a senha?
+                                </Button>
                             </Typography>
                         )}
                         {error && (
@@ -194,7 +227,9 @@ const Login = () => {
                         )}
                         <Typography variant="body2" align="center" mt={2}>
                             {isLogin ? 'Não tem uma conta?' : 'Já tem uma conta?'}{' '}
-                            <Button onClick={() => setIsLogin(!isLogin)} sx={{ color: '#005CBA' }}>{isLogin ? 'Cadastre-se' : 'Faça login'}</Button>
+                            <Button onClick={() => setIsLogin(!isLogin)} sx={{ color: '#005CBA' }}>
+                                {isLogin ? 'Cadastre-se' : 'Faça login'}
+                            </Button>
                         </Typography>
                     </>
                 ) : (
@@ -216,7 +251,7 @@ const Login = () => {
                                 backgroundColor: '#005CBA',
                                 '&:hover': { backgroundColor: '#003974' },
                                 color: '#fff',
-                                mt: 2
+                                mt: 2,
                             }}
                             fullWidth
                             onClick={handleForgotPassword}
@@ -229,7 +264,9 @@ const Login = () => {
                             </Typography>
                         )}
                         <Typography variant="body2" align="center" mt={2}>
-                            <Button onClick={() => setIsForgotPassword(false)} sx={{ color: '#005CBA' }}>Voltar ao Login</Button>
+                            <Button onClick={() => setIsForgotPassword(false)} sx={{ color: '#005CBA' }}>
+                                Voltar ao Login
+                            </Button>
                         </Typography>
                     </>
                 )}

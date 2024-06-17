@@ -16,17 +16,13 @@ const CustomIcon3 = (props) => (
 )
 const CustomIcon4 = (props) => (
   <Image {...props} src="/Desafios-01.png" width={width} height={width} />
-
 )
-
 const CustomIcon5 = (props) => (
   <Image {...props} src="/AulAovivoParticula-01.png" width={width} height={width} />
 )
 const CustomIcon6 = (props) => (
-  <Image {...props} src="/AulAovivoParticula-01.png" width={width} height={width} />
-
+  <Image {...props} src="/GmailIcon-01.png" width={width} height={width} />
 )
-
 // Continue com os outros ícones
 
 export { CustomIcon1, CustomIcon2, CustomIcon3, CustomIcon4, CustomIcon5, CustomIcon6 }
