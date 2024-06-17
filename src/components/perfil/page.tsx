@@ -16,7 +16,7 @@ export default function Perfil(props: Object) {
     
     return (
         <Box>
-            <Account />
+            Perfil
         </Box>
     );
 }

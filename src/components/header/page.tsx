@@ -1,7 +1,28 @@
-import React from 'react';
-import { Box, Typography, Avatar } from '@mui/material';
+import { useContext, useState } from 'react';
+import { Box, Typography, Avatar, IconButton } from '@mui/material';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import { UserContext } from '@/contexts/UserProvider';
+import { PageContext } from '@/contexts/PageProvider';
 
 const Header: React.FC = () => {
+    const { page, updatePage } = useContext(PageContext)
+    const { user, logoutUser } = useContext(UserContext)
+    const [anchorEl, setAnchorEl] = useState(null);
+    const open = Boolean(anchorEl);
+
+    const handleGoPerfil = () => {
+        router.push('/?menu=4')
+    };
+
+    const handleClick = (event: Event) => {
+        setAnchorEl(event.currentTarget);
+    };
+
+    const handleClose = () => {
+        setAnchorEl(null);
+    };
+
     return (
         <Box
             sx={{
@@ -9,19 +30,68 @@ const Header: React.FC = () => {
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                padding: '0.1em',
+                padding: '0.5em',
                 paddingX: '2em',
                 backgroundColor: '#48486A',
                 position: 'fixed',
                 top: 0,
-                zIndex: 999,
+                zIndex: 99,
             }}
         >
             <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                <img src="/path/to/logo.png" alt="Airbridge Logo" width="45px" height="auto" />
+                <img src="/ABLogo-01.png" alt="Airbridge Logo" width="130px" height="auto" />
             </Box>
-            <Avatar sx={{ bgcolor: 'white', cursor: 'pointer' }} />
-        </Box>
+            {
+                user?.teacher
+                    ?
+                    <IconButton
+                        onClick={() => updatePage(99)}
+                    >
+                        teacher
+                    </IconButton>
+                    :
+                    user?.admin
+                        ?
+                        <IconButton
+                            onClick={() => updatePage(99)}
+                        >
+                            admin
+                        </IconButton>
+                        :
+                        user?.psw === 999
+                            ?
+                            <IconButton
+                                onClick={() => updatePage(99)}
+                            >
+                                colab
+                            </IconButton>
+                            :
+                            ''
+            }
+
+            <IconButton
+                id="basic-button"
+                aria-label="Perfil"
+                aria-controls={open ? 'basic-menu' : undefined}
+                aria-haspopup="true"
+                aria-expanded={open ? 'true' : undefined}
+                onClick={handleClick}
+            >
+                <img src="/Perfil,-01.png" width="35px" height="auto" />
+            </IconButton>
+            <Menu
+                id="basic-menu"
+                anchorEl={anchorEl}
+                open={open}
+                onClose={handleClose}
+                MenuListProps={{
+                    'aria-labelledby': 'basic-button',
+                }}
+            >
+                <MenuItem onClick={() => updatePage(4)}>Profile</MenuItem>
+                <MenuItem onClick={logoutUser}>Logout</MenuItem>
+            </Menu>
+        </Box >
     )
 }
 

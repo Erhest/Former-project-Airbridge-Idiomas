@@ -1,8 +1,10 @@
+import "./globals.css";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import "./globals.css";
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import UserContextProvider from '../contexts/UserProvider'
+import PageContextProvider from '../contexts/PageProvider'
+
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -18,9 +20,11 @@ export default function RootLayout({
   return (
     <html lang="pt">
       <UserContextProvider>
-        <GoogleOAuthProvider clientId="1046963851791-55nupdvqlqn1gc4av9q9ml184ij3nobr.apps.googleusercontent.com">
-          <body className={inter.className}>{children}</body>
-        </GoogleOAuthProvider>
+        <PageContextProvider>
+          <GoogleOAuthProvider clientId="1046963851791-55nupdvqlqn1gc4av9q9ml184ij3nobr.apps.googleusercontent.com">
+            <body className={inter.className}>{children}</body>
+          </GoogleOAuthProvider>
+        </PageContextProvider>
       </UserContextProvider>
     </html>
   );

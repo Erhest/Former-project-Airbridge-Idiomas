@@ -20,8 +20,7 @@ import Header from "@/components/header/page";
 import Account from '@/components/account/page'
 import Admin from '@/components/admin/page';
 import { UserContext } from '@/contexts/UserProvider';
-
-const indexMenu = ['course', 'exercise', 'home', 'challenge', 'perfil']
+import { PageContext } from '@/contexts/PageProvider';
 
 interface PageProps {
   params: { slug: string };
@@ -29,16 +28,9 @@ interface PageProps {
 }
 
 export default function Home({ params, searchParams }: PageProps) {
-  const { menu } = searchParams
-  const { user, logoutUser, getUser } = useContext(UserContext)
+  const { page, updatePage } = useContext(PageContext)
+  const { user } = useContext(UserContext)
   const [contador, setContador] = useState(true)
-  const [page, setPage] = useState(indexMenu[menu] ? menu : 2)
-  const [currentPage, setCurrentPage] = useState(0);
-
-  const handleUpdatePage = (number: any) => {
-    setContador(!contador)
-    setPage(number)
-  }
 
   if (!user._id)
     return < Account />
@@ -81,68 +73,46 @@ export default function Home({ params, searchParams }: PageProps) {
           <HomeComponent />
         }
       </Box>
-      {
-        user?.psw === 999 &&
-        < Button
-          component="label"
-          variant="contained"
-          startIcon={<AdminPanelSettingsIcon />}
-          onClick={() => setPage(99)}
-        >
-          Painel de Controle
-        </Button>
-      }
-      {
-        user?.teacher &&
-        < Button
-          component="label"
-          variant="contained"
-          startIcon={<AdminPanelSettingsIcon />}  
-          onClick={() => setPage(99)}
-        >
-          Teacher
-        </Button>
-      }
-      <Button onClick={() => logoutUser()}>LogOut</Button>
+
       {/* Menu */}
       <Box
-      component='nav'
-      sx={{
-        width: '100vw', height: 'auto', position: 'fixed', bottom: 0,
-        display: 'flex', flexDirection: 'row', flexWrap: 'nowrap', justifyContent: 'stretch', alignItems: 'center', bgcolor: 'white', padding: '0.1em', zIndex: '999'
-      }}
-    >
-      <Button
-        fullWidth
-        onClick={() => handleUpdatePage(0)}
+        component='nav'
+        sx={{
+          width: '100vw', height: 'auto', position: 'fixed', bottom: 0,
+          display: 'flex', flexDirection: 'row', flexWrap: 'nowrap', justifyContent: 'stretch', alignItems: 'center', bgcolor: 'white', padding: '0.1em', zIndex: '999'
+        }}
       >
-        <CustomIcon1 fontSize="large" />
-      </Button>
-      <Button
-        fullWidth
-        onClick={() => handleUpdatePage(1)}
-      >
-        <CustomIcon2 fontSize="large" />
-      </Button>
-      <Button
-        fullWidth
-        onClick={() => handleUpdatePage(2)}
-      >
-        <CustomIcon3 fontSize="large" />
-      </Button>
-      <Button
-        fullWidth
-        onClick={() => handleUpdatePage(3)}
-      >
-        <CustomIcon4 fontSize="large" /> {/* Substitua pelo ícone correto */}
-      </Button>
-      <Button
-        fullWidth
-        onClick={() => handleUpdatePage(4)}
-      >
-        <CustomIcon5 fontSize="large" /> {/* Substitua pelo ícone correto */}
-      </Button>
-    </Box>
+        <Button
+          fullWidth
+          onClick={() => updatePage(0)}
+        >
+          <CustomIcon1 fontSize="large" />
+        </Button>
+        <Button
+          fullWidth
+          onClick={() => updatePage(1)}
+        >
+          <CustomIcon2 fontSize="large" />
+        </Button>
+        <Button
+          fullWidth
+          onClick={() => updatePage(2)}
+        >
+          <CustomIcon3 fontSize="large" />
+        </Button>
+        <Button
+          fullWidth
+          onClick={() => updatePage(3)}
+        >
+          <CustomIcon4 fontSize="large" /> {/* Substitua pelo ícone correto */}
+        </Button>
+        <Button
+          fullWidth
+          onClick={() => updatePage(4)}
+        >
+          <CustomIcon5 fontSize="large" /> {/* Substitua pelo ícone correto */}
+        </Button>
+      </Box>
     </Box>
 
   )

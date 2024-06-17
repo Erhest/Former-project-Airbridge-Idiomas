@@ -1,40 +1,30 @@
 import React from 'react';
-import SvgIcon from '@mui/material/SvgIcon';
+import Image from 'next/image';
 
-
+const width = screen.width > 800 ? 35 : 25
 // Substitua os caminhos de `d` pelos caminhos corretos dos seus ícones SVG.
 const CustomIcon1 = (props) => (
-  <SvgIcon {...props}>
-    <path d="@/Avaliacao-01.png" />
-  </SvgIcon>
+  <Image {...props} src="/Avaliacao-01.png" width={width} height={width} />
 )
 
 const CustomIcon2 = (props) => (
-  <SvgIcon {...props}>
-    <path d="@/Info-01.png" />
-  </SvgIcon>
+  <Image {...props} src="/Info-01.png" width={width} height={width} />
 )
 
 const CustomIcon3 = (props) => (
-  <SvgIcon {...props}>
-    <path d="@/Meuscursos-01.png" />
-  </SvgIcon>
+  <Image {...props} src="/Meuscursos-01.png" width={width} height={width} />
 )
 const CustomIcon4 = (props) => (
-  <SvgIcon {...props}>
-    <path d="@/Desafios-01.png" />
-  </SvgIcon>
+  <Image {...props} src="/Desafios-01.png" width={width} height={width} />
+
 )
 
 const CustomIcon5 = (props) => (
-  <SvgIcon {...props}>
-    <path d="@/AulAovivoParticula-01.png" />
-  </SvgIcon>
+  <Image {...props} src="/AulAovivoParticula-01.png" width={width} height={width} />
 )
 const CustomIcon6 = (props) => (
-  <SvgIcon {...props}>
-    <path d="GmailIcon-01.png" />
-  </SvgIcon>
+  <Image {...props} src="/AulAovivoParticula-01.png" width={width} height={width} />
+
 )
 
 // Continue com os outros ícones
