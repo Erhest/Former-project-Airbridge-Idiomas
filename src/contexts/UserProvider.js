@@ -1,7 +1,8 @@
 'use client'
-import { createContext, useCallback, useEffect, useState } from "react";
+import React, { createContext, useCallback, useEffect, useState } from "react";
 import Services from "../services/Service";
 import axiosInstance from "../../axios";
+import { useCookie } from 'next-cookies';
 
 export const UserContext = createContext({
     user: [],
@@ -13,7 +14,10 @@ export const UserContext = createContext({
 const UserContextProvider = ({ children }) => {
     const services = Services
     const [user, setUser] = useState({})
+    // const tk = useCookie('token');
 
+    // console.log(tk)
+    
     useEffect(() => {
         if (!user?._id)
             getUser()
@@ -23,6 +27,7 @@ const UserContextProvider = ({ children }) => {
     const getUser = useCallback(async () => {
         try {
             const token = services.getCookie('airbridgeuser')
+            console.log(token)
             if (!token)
                 return
             const response = await axiosInstance.get('/auth')
@@ -31,12 +36,14 @@ const UserContextProvider = ({ children }) => {
                 logoutUser()
             setUser(data)
         } catch (error) {
+            console.log(error)
             logoutUser()
         }
     }, [])
 
     const loginUser = useCallback((user, token) => {
-        services.setCookie('airbridgeuser', token, 7)
+        const token1 = services.getCookie('airbridgeuser')
+        console.log(token1)
         setUser(user)
     }, [])
 

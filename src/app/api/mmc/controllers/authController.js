@@ -5,6 +5,7 @@ const bcrypt = require("bcryptjs")
 const jwt = require('jsonwebtoken');
 const authConfig = require('../../db/config.json')
 const middlewares = require('../middlewares/auth')
+const { serialize } = require('cookie');
 
 module.exports = function async() {
   router.get('/', async (req, res) => {
@@ -34,7 +35,7 @@ module.exports = function async() {
 
   });
 
-  router.post('/', async (req, res) => {
+  router.post('/login', async (req, res) => {
     try {
       const body = req.body
       let finded = false
@@ -45,16 +46,21 @@ module.exports = function async() {
         ]
       }
 
-      const user = await User.findOne(filter);
+      let user = await User.findOne(filter);
       if (user?.password ? comparingPasswords(body.password, user.password) : false) {
         finded = true
       } else if (user?.passwordGoogle ? comparingPasswords(body.password, user.passwordGoogle) : false) {
         finded = true
       }
       if (finded) {
-        user.password = undefined
-        user.passwordGoogle = undefined
+        user = removePassWord(user)
         const token = gerationToken({ id: user._id })
+        res.setHeader('Set-Cookie', serialize('airbridgeuser', token, {
+          httpOnly: true, // Evita acesso por JavaScript
+          path: '/', // Define o caminho para o cookie
+          maxAge: 60 * 60 * 24 * 7, // Validade em segundos (7 dia)
+          sameSite: 'none', // Restrige o envio de cookies entre origens
+        }));
         return res.status(200).json({ user, token });
       } else {
         return res.status(401).json({ msg: "Usuário desconhecido!" });

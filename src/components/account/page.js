@@ -3,8 +3,9 @@ import React, { useContext, useState } from 'react';
 import { Box, Button, TextField, Typography } from '@mui/material';
 import Google from '../google/page';
 import axiosInstance from '../../../axios';
-import { UserContext } from '@/contexts/PageProvider';
 import Service from '@/services/Service';
+import { UserContext } from '@/contexts/UserProvider'
+import Cookies from 'js-cookie';
 
 const Login = () => {
     const services = Service
@@ -32,19 +33,21 @@ const Login = () => {
             setError('Por favor, insira um e-mail válido.')
             return
         }
-        if (email === 'admin@admin.com' && password === 'admin123') {
-            const adminUser = {
-                _id: 'admin-id',
-                email: 'admin@admin.com',
-                name: 'Admin User',
-                role: 'admin',
-            }
-            loginUser(adminUser, 'admin-token')
-            return
-        }
-
+        // if (email === 'admin@admin.com' && password === 'admin123') {
+        //     const adminUser = {
+        //         _id: 'admin-id',
+        //         email: 'admin@admin.com',
+        //         name: 'Admin User',
+        //         role: 'admin',
+        //     }
+        //     loginUser(adminUser, 'admin-token')
+        //     return
+        // }
         try {
-            const body = { email, password };
+            const body = {
+                username: email,
+                password: password
+            };
             const response = await axiosInstance.post('/auth/login', body)
             loginUser(response.data.user, response.data.token);
         } catch (error) {
@@ -122,6 +125,13 @@ const Login = () => {
         }
         try {
             const response = await axiosInstance.post('/auth/login', body)
+            Cookies.set('airbridgeuser', response.data.token, {
+                expires: 7, // Dias de expiração (opcional)
+                path: '/', // Caminho do cookie (opcional)
+                secure: false, // Só enviar por HTTPS (opcional)
+                sameSite: 'none' || 'strict', // Restrições de origem (opcional),
+                // domain: domain
+            });
             loginUser(response.data.user, response.data.token)
         } catch (error) {
             console.error(error);

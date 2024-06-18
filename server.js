@@ -11,6 +11,8 @@ const db = require('./src/app/api/db/index')
 
 const authRouter = require('./src/app/api/mmc/controllers/authController');
 const userRouter = require('./src/app/api/mmc/controllers/userController');
+const courseRouter = require('./src/app/api/mmc/controllers/courseController');
+const adminRouter = require('./src/app/api/mmc/controllers/adminController');
 // const movimentacaoRoute = require('./src/app/api/mmc/controllers/movimentacaoController');
 // const pixRoute = require('./src/app/api/mmc/controllers/cobrancaController');
 
@@ -32,6 +34,8 @@ app.prepare().then(() => {
   // Use o arquivo de rotas
   server.use('/api/auth', authRouter());
   server.use('/api/user', userRouter());
+  server.use('/api/course', courseRouter());
+  server.use('/api/admin', adminRouter());
   // server.use('/api/movimentacao', movimentacaoRoute());
   // server.use('/api/pix', pixRoute());
 

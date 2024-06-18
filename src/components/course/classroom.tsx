@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react"
 import { Box, Button, Typography, Grid } from "@mui/material"
 import Videos from "./videos"
+import { useRouter } from "next/navigation";
 
 interface ClassroomProps {
     classRoom: { level: number, videoCount: number }
@@ -14,6 +15,7 @@ const levels = [
 ]
 
 const Classroom: React.FC<ClassroomProps> = ({ classRoom, goBack }) => {
+    const route = useRouter()
     const [lastLevel, setLastLevel] = useState<number | null>(null)
     const [selectedVideo, setSelectedVideo] = useState<number | null>(null)
 
@@ -32,7 +34,9 @@ const Classroom: React.FC<ClassroomProps> = ({ classRoom, goBack }) => {
     }
 
     const handleClassSelect = (index: number) => {
-        setSelectedVideo(index)
+        // setSelectedVideo(index)
+        console.log(classRoom, lastLevel, index)
+        return route.push(`/classroom?course=en&level=${classRoom.level}&classs=${index}`)
     }
 
     const levelName = levels[classRoom.level - 1] // Ajuste para exibir o nome correto do nível

@@ -1,7 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     images: {
-        domains: ['https://airbridge.com.br'],
+        remotePatterns: [
+            {
+                protocol: 'https',
+                hostname: 'airbridge.com.br',
+            },
+            // Adicione mais padrões conforme necessário
+        ],
     },
     reactStrictMode: false,
     async rewrites() {

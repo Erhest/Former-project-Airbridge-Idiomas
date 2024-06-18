@@ -2,7 +2,8 @@
 "use client"
 import { Box, Button } from '@mui/material';
 import { useContext } from 'react';
-import { UserContext, PageContext } from '@/contexts/PageProvider';
+import { PageContext } from '@/contexts/PageProvider';
+import { UserContext } from '@/contexts/UserProvider';
 import Account from '@/components/account/page';
 import Course from "@/components/course/page";
 import Exercise from "@/components/exercises/page";
@@ -54,9 +55,6 @@ const Home = () => {
                 </Button>
                 <Button fullWidth onClick={() => updatePage(4)}>
                     <CustomIcon5 fontSize="large" />
-                </Button>
-                <Button fullWidth onClick={() => updatePage(99)}>
-                    <CustomIcon6 fontSize="large" />
                 </Button>
             </Box>
         </Box>

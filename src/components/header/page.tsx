@@ -1,5 +1,5 @@
 import { useContext, useState } from 'react';
-import { Box, Typography, Avatar, IconButton } from '@mui/material';
+import { Box, Typography, Avatar, IconButton, Button } from '@mui/material';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import { UserContext } from '@/contexts/UserProvider';
@@ -11,9 +11,6 @@ const Header: React.FC = () => {
     const [anchorEl, setAnchorEl] = useState(null);
     const open = Boolean(anchorEl);
 
-    const handleGoPerfil = () => {
-        router.push('/?menu=4')
-    };
 
     const handleClick = (event: Event) => {
         setAnchorEl(event.currentTarget);
@@ -22,7 +19,7 @@ const Header: React.FC = () => {
     const handleClose = () => {
         setAnchorEl(null);
     };
-
+    
     return (
         <Box
             sx={{
