@@ -7,7 +7,7 @@ import { PageContext } from '@/contexts/PageProvider';
 
 const Header: React.FC = () => {
     const { page, updatePage } = useContext(PageContext)
-    const { user, logoutUser } = useContext(UserContext)
+    const { user, getUser, logoutUser } = useContext(UserContext)
     const [anchorEl, setAnchorEl] = useState(null);
     const open = Boolean(anchorEl);
 
@@ -85,6 +85,7 @@ const Header: React.FC = () => {
                     'aria-labelledby': 'basic-button',
                 }}
             >
+                <MenuItem onClick={() => getUser()}>User</MenuItem>
                 <MenuItem onClick={() => updatePage(4)}>Profile</MenuItem>
                 <MenuItem onClick={logoutUser}>Logout</MenuItem>
             </Menu>

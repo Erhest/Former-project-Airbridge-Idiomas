@@ -23,22 +23,6 @@ const Service = {
         }
     },
 
-    setCookie: function (name, value, days, domain = 'airbridge.com.br', secure = false) {
-        try {
-            console.log(name)
-            Cookies.set(name, value, {
-                expires: days, // Dias de expiração (opcional)
-                path: '/', // Caminho do cookie (opcional)
-                secure: secure, // Só enviar por HTTPS (opcional)
-                sameSite: 'none' || 'strict', // Restrições de origem (opcional),
-                // domain: domain
-            });
-            console.log('Cookie:' + this.getCookie(name))
-        } catch (error) {
-            console.log(error)
-        }
-    },
-
     getCookie: function (name) {
         const nameEQ = name + "=";
         const cookies = document.cookie.split(';');
@@ -49,17 +33,6 @@ const Service = {
             }
         }
         return null;
-    },
-
-    deleteCookie: function (name) {
-        const date = new Date(0);
-        let cookieString = `${name}=;expires=${date.toUTCString()};path=/`;
-
-        if (domain) {
-            cookieString += `;domain=${domain}`;
-        }
-
-        document.cookie = cookieString;
     },
 
     generateHashDeCaracteres: function (size = 6) {

@@ -5,6 +5,7 @@ const next = require('next');
 const http = require('http');
 const cors = require('cors');
 const bodyParser = require('body-parser');
+const cookieParser = require('cookie-parser');
 
 // const conectarAoMongoDB = require('./src/app/api/db/index'); // gabrielkaustchr sjK2zqpnNpIlOE3o
 const db = require('./src/app/api/db/index')
@@ -26,6 +27,7 @@ app.prepare().then(() => {
   const server = express();
   // Habilita o CORS
   server.use(cors());
+  server.use(cookieParser());
 
   // Use o body-parser para fazer o parsing do corpo da requisição
   server.use(bodyParser.json());

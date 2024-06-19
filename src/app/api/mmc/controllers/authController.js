@@ -9,11 +9,20 @@ const { serialize } = require('cookie');
 
 module.exports = function async() {
   router.get('/', async (req, res) => {
-    const authHeader = req.headers.authorization;
-    id = getUserIdFromToken(authHeader.replace("Bearer ", ""))
+    // Obtenha o valor da cookie "airbridgeuser"
+    const token = req.cookies.airbridgeuser
+    if (!token)
+      return res.status(401)
+    id = getUserIdFromToken(token)
     let user = await User.findById(id)
     user = removePassWord(user)
-    res.status(200).json(user);
+    return res.status(200).json(user);
+  });
+
+  router.get('/logout', async (req, res) => {
+    console.log('cheguei')
+    res.cookie('airbridgeuser', '', { maxAge: 0 });
+    return res.status(200).json({"mensagem": "Desconectado com sucesso!"});
   });
 
   router.post('/register', async (req, res) => {
@@ -56,11 +65,12 @@ module.exports = function async() {
         user = removePassWord(user)
         const token = gerationToken({ id: user._id })
         res.setHeader('Set-Cookie', serialize('airbridgeuser', token, {
-          httpOnly: true, // Evita acesso por JavaScript
+          httpOnly: false, // Evita acesso por JavaScript
           path: '/', // Define o caminho para o cookie
           maxAge: 60 * 60 * 24 * 7, // Validade em segundos (7 dia)
-          sameSite: 'none', // Restrige o envio de cookies entre origens
+          sameSite: 'strict', // Restrige o envio de cookies entre origens
         }));
+        res.setHeader('Cache-Control', 'no-cache');
         return res.status(200).json({ user, token });
       } else {
         return res.status(401).json({ msg: "Usuário desconhecido!" });

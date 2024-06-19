@@ -7,6 +7,10 @@ const CourseSchema = new mongoose.Schema(
       type: String,
       min: 4,
     },
+    descricao: {
+      type: String,
+      min: 4,
+    },
     avatar: {
       type: String,
     },
