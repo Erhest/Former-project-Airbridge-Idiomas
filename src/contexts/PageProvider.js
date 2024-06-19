@@ -27,4 +27,4 @@ const PageContextProvider = ({ children }) => {
     return <PageContext.Provider value={value}>{children}</PageContext.Provider>
 }
 
-export default PageContextProvider;
+export default PageContextProvider

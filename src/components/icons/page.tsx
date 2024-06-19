@@ -6,11 +6,9 @@ const width = screen.width > 800 ? 35 : 25
 const CustomIcon1 = (props) => (
   <Image {...props} src="/Avaliacao-01.png" width={width} height={width} />
 )
-
 const CustomIcon2 = (props) => (
   <Image {...props} src="/Info-01.png" width={width} height={width} />
 )
-
 const CustomIcon3 = (props) => (
   <Image {...props} src="/Meuscursos-01.png" width={width} height={width} />
 )
