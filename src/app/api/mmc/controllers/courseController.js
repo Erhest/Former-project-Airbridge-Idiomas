@@ -15,13 +15,13 @@ function gerationToken(params = {}) {
 
 module.exports = function async() {
 
-  router.get('/', middlewares, async (req, res) => {
+  router.get('/', async (req, res) => {
     try {
       const filter = {
         status: true
       }
-      const course = await Course.find(filter)
-      res.status(200).json(course);
+      const courses = await Course.find(filter)
+      res.status(200).json(courses);
 
     } catch (error) {
       console.log(error)

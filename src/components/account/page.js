@@ -125,13 +125,6 @@ const Login = () => {
         }
         try {
             const response = await axiosInstance.post('/auth/login', body)
-            Cookies.set('airbridgeuser', response.data.token, {
-                expires: 7, // Dias de expiração (opcional)
-                path: '/', // Caminho do cookie (opcional)
-                secure: false, // Só enviar por HTTPS (opcional)
-                sameSite: 'none' || 'strict', // Restrições de origem (opcional),
-                // domain: domain
-            });
             loginUser(response.data.user, response.data.token)
         } catch (error) {
             console.error(error);

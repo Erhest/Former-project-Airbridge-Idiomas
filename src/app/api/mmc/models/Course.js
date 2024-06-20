@@ -1,15 +1,16 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
+const { unique } = require("next/dist/build/utils");
 
 const CourseSchema = new mongoose.Schema(
   {
     name: {
       type: String,
+      unique: true,
       min: 4,
     },
-    descricao: {
+    description: {
       type: String,
-      min: 4,
     },
     avatar: {
       type: String,
@@ -19,10 +20,11 @@ const CourseSchema = new mongoose.Schema(
       default: [],
     },
     workload: {
-      type: Number,
+      type: Number, // carga horaria
     },
     price: {
-      type: Number,
+      type: Array,
+      default: [],
     },
     status: {
       type: Boolean,

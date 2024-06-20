@@ -22,7 +22,7 @@ module.exports = function async() {
       const newCourse = new Course({
         ...body
       });
-
+      console.log(newCourse)
       const course = await newCourse.save();
       res.status(200).json(course);
 
