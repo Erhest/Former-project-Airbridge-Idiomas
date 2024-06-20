@@ -1,24 +1,28 @@
-import React, { useState } from 'react';
-import { Drawer, AppBar, Toolbar, List, Typography, Divider, ListItem, ListItemIcon, ListItemText, CssBaseline, IconButton } from '@mui/material';
-import { Menu as MenuIcon, Inbox as InboxIcon, Mail as MailIcon, ChevronLeft as ChevronLeftIcon } from '@mui/icons-material';
-import { styled } from '@mui/system';
-import { useTheme } from '@mui/material/styles';
-import useMediaQuery from '@mui/material/useMediaQuery';
+// pages/admin.js
+import React, { useState } from 'react'
+import { Drawer, AppBar, Toolbar, List, Typography, Divider, ListItem, ListItemIcon, ListItemText, CssBaseline, IconButton } from '@mui/material'
+import { Menu as MenuIcon, Inbox as InboxIcon, Mail as MailIcon, ChevronLeft as ChevronLeftIcon } from '@mui/icons-material'
+import { styled } from '@mui/system'
+import { useTheme } from '@mui/material/styles'
+import useMediaQuery from '@mui/material/useMediaQuery'
 
 // Imports
-import Alunos from './alunos.admin/page';
-import Aulas from './aulas.admin/page';
-import AulasAoVivo from './aulasAoVivo.admin/page';
-import Questoes from './questoes.admin/page';
-import Professores from './professores.admin/page';
-import Challenge from './challenge.admin/page';
-import Pagamentos from './pagamento.admin/page';
+import Alunos from './alunos.admin/page'
+import Aulas from './aulas.admin/page'
+import AulasAoVivo from './aulasAoVivo.admin/page'
+import Questoes from './questoes.admin/page'
+import Professores from './professores.admin/page'
+import Challenge from './challenge.admin/page'
+import Pagamentos from './pagamento.admin/page'
+import AgendarAula from './agendarAula.admin/page'
 
 
 const drawerWidth = 240
 
 const Root = styled('div')({
   display: 'flex',
+  backgroundColor: '#003974', 
+  minHeight: '100vh',
 })
 
 const AppBarStyled = styled(AppBar)({
@@ -39,6 +43,8 @@ const DrawerStyled = styled(Drawer)(({ theme, open }) => ({
 const Content = styled('main')(({ theme }) => ({
   flexGrow: 1,
   padding: theme.spacing(3),
+  backgroundColor: '#42ACFF', 
+  color: '#fff', 
 }))
 
 const ToolbarStyled = styled('div')(({ theme }) => theme?.mixins?.toolbar)
@@ -121,6 +127,10 @@ function Admin() {
           <ListItem button onClick={() => handleComponentChange(<Challenge />)}>
             <ListItemIcon><InboxIcon /></ListItemIcon>
             <ListItemText primary="Desafio" />
+          </ListItem>
+          <ListItem button onClick={() => handleComponentChange(<AgendarAula />)}> 
+            <ListItemIcon><MailIcon /></ListItemIcon>
+            <ListItemText primary="Agendar Aula" />
           </ListItem>
         </List>
       </DrawerStyled>
