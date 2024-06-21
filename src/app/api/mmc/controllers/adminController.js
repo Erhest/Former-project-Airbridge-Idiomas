@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 const User = require('../models/User')
 const Course = require('../models/Course')
+const Exercise = require('../models/Exercise')
+const Challenge = require('../models/Challenge')
 const bcrypt = require("bcryptjs")
 const jwt = require('jsonwebtoken');
 const authConfig = require('../../db/config.json')
@@ -13,7 +15,7 @@ module.exports = function async() {
     id = getUserIdFromToken(authHeader.replace("Bearer ", ""))
     let user = await User.findById(id)
     user = removePassWord(user)
-    res.status(200).json(user);
+    return res.status(200).json(user);
   });
 
   router.post('/create-course', async (req, res) => {
@@ -24,13 +26,44 @@ module.exports = function async() {
       });
       console.log(newCourse)
       const course = await newCourse.save();
-      res.status(200).json(course);
+      return res.status(200).json(course);
 
     } catch (error) {
       console.log(error)
-      res.status(500).json({ error: error });
+      return res.status(500).json({ error: error });
     }
+  });
 
+  router.post('/create-exercise', async (req, res) => {
+    try {
+      const body = req.body
+      const newExercise = new Exercise({
+        ...body
+      });
+      console.log(newExercise)
+      const exercise = await newExercise.save();
+      return res.status(200).json(exercise);
+
+    } catch (error) {
+      console.log(error)
+      return res.status(500).json({ error: error });
+    }
+  });
+
+  router.post('/create-challenge', async (req, res) => {
+    try {
+      const body = req.body
+      const newChallenge = new Challenge({
+        ...body
+      });
+      console.log(newChallenge)
+      const challenge = await newChallenge.save();
+      return res.status(200).json(challenge);
+
+    } catch (error) {
+      console.log(error)
+      return res.status(500).json({ error: error });
+    }
   });
 
   router.post('/register', async (req, res) => {
