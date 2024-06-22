@@ -4,16 +4,16 @@ import { Box, Typography, Button, TextField, Container, Card, CardContent, Grid 
 
 const AulasAoVivo: React.FC = () => {
   return (
-    <Container maxWidth="sm" sx={{ bgcolor: '#0b0d3c', color: '#fff', paddingTop: '2rem', paddingBottom: '2rem' }}>
+    <Container maxWidth={false} sx={{ bgcolor: '#003974', color: '#fff', paddingTop: '2rem', paddingBottom: '2rem', paddingLeft: '2rem', paddingRight: '2rem' }}>
       <Typography variant="h5" sx={{ textAlign: 'center', marginBottom: '1rem', fontWeight: 'bold' }}>
         Aulas Particulares / ao vivo
       </Typography>
       <Card sx={{ marginBottom: '2rem', bgcolor: '#3b3f70' }}>
         <CardContent>
-          <Typography variant="h6">Professor: X</Typography>
-          <Typography variant="body1">Assunto: X</Typography>
-          <Typography variant="body2">Início: xx:xx</Typography>
-          <Typography variant="body2">Até: xx:xx</Typography>
+          <Typography variant="h6" sx={{ color: '#fff'}}>Professor: X</Typography>
+          <Typography variant="body1" sx={{ color: '#fff'}}>Assunto: X</Typography>
+          <Typography variant="body2" sx={{ color: '#fff'}}>Início: xx:xx</Typography>
+          <Typography variant="body2" sx={{ color: '#fff'}}>Até: xx:xx</Typography>
           <Box sx={{ display: 'flex', justifyContent: 'center', marginTop: '1rem' }}>
             <Button variant="contained" color="success">Assistir</Button>
           </Box>
@@ -25,10 +25,10 @@ const AulasAoVivo: React.FC = () => {
         <CardContent>
           {Array(3).fill(0).map((_, index) => (
             <Box key={index} sx={{ marginBottom: '1rem' }}>
-              <Typography variant="body1">Professor: X</Typography>
-              <Typography variant="body1">Assunto: X</Typography>
-              <Typography variant="body2">Início: xx:xx</Typography>
-              <Typography variant="body2">Até: xx:xx</Typography>
+              <Typography variant="body1" sx={{ color: '#fff'}}>Professor: X</Typography>
+              <Typography variant="body1" sx={{ color: '#fff'}}>Assunto: X</Typography>
+              <Typography variant="body2" sx={{ color: '#fff'}}>Início: xx:xx</Typography>
+              <Typography variant="body2" sx={{ color: '#fff'}}>Até: xx:xx</Typography>
             </Box>
           ))}
         </CardContent>
@@ -41,7 +41,7 @@ const AulasAoVivo: React.FC = () => {
           label="Matéria"
           margin="normal"
           variant="filled"
-          sx={{ bgcolor: '#3b3f70', borderRadius: '4px' }}
+          sx={{ bgcolor: '#3b3f70', borderRadius: '4px', color: '#fff' }}
         />
         <Grid container spacing={2}>
           <Grid item xs={6}>
@@ -50,7 +50,7 @@ const AulasAoVivo: React.FC = () => {
               label="Data"
               margin="normal"
               variant="filled"
-              sx={{ bgcolor: '#3b3f70', borderRadius: '4px' }}
+              sx={{ bgcolor: '#3b3f70', borderRadius: '4px', color: '#fff' }}
             />
           </Grid>
           <Grid item xs={6}>
@@ -59,7 +59,7 @@ const AulasAoVivo: React.FC = () => {
               label="Horário"
               margin="normal"
               variant="filled"
-              sx={{ bgcolor: '#3b3f70', borderRadius: '4px' }}
+              sx={{ bgcolor: '#3b3f70', borderRadius: '4px', color: '#fff' }}
             />
           </Grid>
         </Grid>
@@ -70,14 +70,14 @@ const AulasAoVivo: React.FC = () => {
           variant="filled"
           multiline
           rows={4}
-          sx={{ bgcolor: '#3b3f70', borderRadius: '4px' }}
+          sx={{ bgcolor: '#3b3f70', borderRadius: '4px', color: '#fff' }}
         />
         <Box sx={{ display: 'flex', justifyContent: 'center', marginTop: '1rem' }}>
           <Button variant="contained" color="success">Confirmar</Button>
         </Box>
       </Box>
     </Container>
-  );
-};
+  )
+}
 
-export default AulasAoVivo;
+export default AulasAoVivo

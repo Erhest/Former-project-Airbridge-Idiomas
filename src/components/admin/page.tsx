@@ -7,15 +7,14 @@ import { useTheme } from '@mui/material/styles'
 import useMediaQuery from '@mui/material/useMediaQuery'
 
 // Imports
-import Alunos from './alunos.admin/page'
-import Aulas from './aulas.admin/page'
+import Alunos from './createChallenge.admin/page'
+import Aulas from './addExercicio.admin/page'
 import AulasAoVivo from './aulasAoVivo.admin/page'
 import Questoes from './questoes.admin/page'
 import Professores from './professores.admin/page'
 import Challenge from './challenge.admin/page'
 import Pagamentos from './pagamento.admin/page'
 import AgendarAula from './agendarAula.admin/page'
-
 
 const drawerWidth = 240
 
