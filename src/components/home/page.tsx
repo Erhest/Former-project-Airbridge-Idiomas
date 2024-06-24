@@ -41,7 +41,7 @@ export default function Home() {
     const handleCreateExercise = async () => {
         const body = {
             course: '667410f8a557fa2dad807aef',
-            question: ['Blue'],
+            question: 'Blue',
             response: ['azul'],
             optionsButton: ['Verde', 'Azul', 'Amarelo', 'Vermelho', 'Violeta'],
             image: 'nomedaimage.webp',
@@ -79,6 +79,30 @@ export default function Home() {
         }
     }
 
+    const handleCreateClasrrom = async () => {
+        const body = {
+            course: '667410f8a557fa2dad807aef',
+            video: ['https://www.youtube.com/embed/PqvaEVV_zNg?si=kJBoAC1NQtlQhdWB'],
+            image: ['https://airbridge.com.br/imgAluno/AlunoMateriaIngles/Basic/B1/xAula,P201.jpg.pagespeed.ic.8pOqc5EoMJ.webp'],
+            audio: ['https://drive.usercontent.google.com/download?id=1qTZdswIbMUFUwuqvsYd6wQYhtOoo12Fd&export=download&authuser=0&confirm=t&uuid=13cbdc06-c406-4d58-ba84-09e3011916ad&at=APZUnTWAcys-6AKh65lJYVC3BgDR:1719154129627', 'https://drive.usercontent.google.com/download?id=1c80Z7inpHDY_2e5R4WiQg7-1FwyTbVlE&export=download&authuser=0&confirm=t&uuid=29236184-233f-4d73-a0b1-9500b4ec23ff&at=APZUnTV4ATS4IRXXbJPkcfNJPewG:1719154128970'],
+            module: 'b1',
+            explanation: ['p**Em uma conversa, temos um início e um final. São chamados greetings e farewell. Os greetings são as palavras que usamos para iniciarmos uma conversa. Como exemplo, temos:', 'b**Hi', 'b**Hello', 'b**Hey', 'b**How are you?', 'b**What’s up?', 'b**Good morning', 'b**Good afternoon', 'b**Good evening', 'b**Nice to meet you', 'p**Já o farewell é a despedida, que é usada para encerrarmos uma conversa. Temos:', 'b**Bye', 'b**Bye bye','b**Goodbye', 'b**See you', 'b**See you later', 'b**See you soon', 'b**See you tomorrow', 'b**Good night', 'b**Take care','b**So long', 'b**Nice to meet you'], // p** - Paragrafo, b** - butão inline, s** - subtitulo, h** - titulo 
+            vocabulary: ['Hi','Hello','Hey', 'How are you?', 'What’s up?', 'Good morning', 'Good afternoon', 'Good evening', 'Nice to meet you', 'Bye', 'Bye bye', 'Goodbye', 'See you', 'See you later', 'See you soon', 'See you tomorrow', 'Good night', 'Take care', 'So long', 'Nice to meet you'],
+            avatar: 'https://airbridge.com.br/imgAluno/AlunoMateriaIngles/Basic/B1/xAula,P201.jpg.pagespeed.ic.8pOqc5EoMJ.webp',
+            title: 'Greetings and Farewell',
+            description: 'Como começar uma conversa, usando: oi, olá, como você está?, bom dia, boa tarde etc. E como terminar uma conversa, usando: tchau, adeus, boa noite, até logo, prazer em te conhecer etc.',
+            theme: 'Greetings and Farewell',
+            number: 1,
+            status: true,   
+        }
+        try {
+            const response = await axiosInstance.post(`/admin/create-classroom`, body)
+            console.log(response.data)
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
     useEffect(() => {
         getCourses()
         return () => {
@@ -103,6 +127,7 @@ export default function Home() {
             <Button onClick={handleCreateCourseEnglish} disabled>Criar curso de ingles</Button>
             <Button onClick={handleCreateChallenge} disabled>Criar challenge de ingles</Button>
             <Button onClick={handleCreateExercise} disabled>Criar exercicio de ingles</Button>
+            <Button onClick={handleCreateClasrrom} disabled>Criar aula</Button>
             {
                 courses?.map((item) => (
                     <Box key={item._id}>

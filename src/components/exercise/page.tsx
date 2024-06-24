@@ -1,5 +1,6 @@
 import { Box, Typography, TextField, Button, List, ListItem, ListItemText } from "@mui/material"
 import { useState, useEffect } from "react"
+import axiosInstance from "../../../axios"
 
 interface ImageTextExerciseProps {
     imageUrl: string
@@ -65,7 +66,7 @@ const ImageTextExercise: React.FC<ImageTextExerciseProps> = ({ imageUrl, correct
         setItems([])
         setTimer(0)
         setShowCongrats(false)
-        setAttempts(0)
+        setAttempts(0)  
     }
 
     return (

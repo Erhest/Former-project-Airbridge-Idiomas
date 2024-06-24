@@ -8,7 +8,7 @@ import useMediaQuery from '@mui/material/useMediaQuery'
 
 // Imports
 import Alunos from './createChallenge.admin/page'
-import Aulas from './addExercicio.admin/page'
+import Aulas from './classroomAdmin/page'
 import AulasAoVivo from './aulasAoVivo.admin/page'
 import Questoes from './questoes.admin/page'
 import Professores from './professores.admin/page'

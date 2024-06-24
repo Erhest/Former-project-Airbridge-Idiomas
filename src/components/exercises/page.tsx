@@ -1,17 +1,33 @@
 import { Box, Button, Grid, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import axiosInstance from "../../../axios";
 
 export default function Exercises(props: Object) {
   // const { exercise } = props
-  const exercises = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  const [exercises, setExercises] = useState<Object>({})
+  const [loading, setLoading] = useState<Boolean>(true)
   const router = useRouter()
+  const course = '667410f8a557fa2dad807aef'
 
   useEffect(() => {
-    // httpRequest()
+    httpRequest()
   }, [])
 
-  const httpRequest = async () => {}
+  const httpRequest = async () => {
+    try {
+      setLoading(true)
+      const response = await axiosInstance.get(`/exercise/list-exercise/${course}`)
+      console.log(response)
+      setExercises(response.data)
+      setLoading(false)
+    } catch (error) {
+      console.log(error)
+      setLoading(false)
+    }
+  }
+  if (loading)
+    return <Typography>Loading. . . </Typography>
 
   return (
     <Box
@@ -30,7 +46,7 @@ export default function Exercises(props: Object) {
           gap: 4,
         }}
       >
-        {exercises.map((classroom, i) => (
+        {exercises?.map((c, i) => (
           <Button
             variant="contained"
             sx={{
@@ -42,9 +58,9 @@ export default function Exercises(props: Object) {
               borderRadius: "8px",
               "&:hover": { bgcolor: "#03C8FF" },
             }}
-            onClick={() => router.push("/exercise?language=en&module=1")}
+            onClick={() => router.push(`/exercise?language=en&module=${c.module}`)}
           >
-            Classroom {classroom}
+            {c.module}
           </Button>
         ))}
       </Box>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, Grid } from '@mui/material';
-import CreateExercise from '../addExercicio.admin/page';
+import CreateExercise from '../classroomAdmin/page';
 import CreateChallenge from '../createChallenge.admin/page';
 
 

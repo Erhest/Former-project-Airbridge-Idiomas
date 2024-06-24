@@ -8,9 +8,8 @@ const ExerciseSchema = new mongoose.Schema(
       require: true
     },
     question: { // varias versões da pergunta
-      type: Array,
+      type: String,
       require: false,
-      default: []
     },
     response: { // varias versões da resposta
       type: Array,
@@ -45,6 +44,10 @@ const ExerciseSchema = new mongoose.Schema(
     test: { // pode ser usado na prova
       type: Boolean,
       default: false,
+    },
+    status: { // visivel
+      type: Boolean,
+      default: true,
     },
   }
 );

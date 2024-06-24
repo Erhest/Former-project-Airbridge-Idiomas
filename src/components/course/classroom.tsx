@@ -4,7 +4,7 @@ import Videos from "./videos"
 import { useRouter } from "next/navigation";
 
 interface ClassroomProps {
-    classRoom: { level: number, videoCount: number }
+    classroom: Object,
     goBack: () => void
 }
 
@@ -14,7 +14,7 @@ const levels = [
     "Advanced 1", "Advanced 2", "Advanced 3"
 ]
 
-const Classroom: React.FC<ClassroomProps> = ({ classRoom, goBack }) => {
+const Classroom: React.FC<ClassroomProps> = ({ classroom, goBack }) => {
     const route = useRouter()
     const [lastLevel, setLastLevel] = useState<number | null>(null)
     const [selectedVideo, setSelectedVideo] = useState<number | null>(null)
@@ -35,14 +35,13 @@ const Classroom: React.FC<ClassroomProps> = ({ classRoom, goBack }) => {
 
     const handleClassSelect = (index: number) => {
         // setSelectedVideo(index)
-        console.log(classRoom, lastLevel, index)
-        return route.push(`/classroom?course=en&level=${classRoom.level}&classs=${index}`)
+        console.log(classroom, lastLevel, index)
+        return route.push(`/classroom?course=en&level=${classroom.modulo}&classs=${index}`)
     }
 
-    const levelName = levels[classRoom.level - 1] // Ajuste para exibir o nome correto do nível
-
+    const levelName = levels[classroom.level - 1] // Ajuste para exibir o nome correto do nível
+    console.log(classroom)
     return (
-        selectedVideo === null ? (
             <Box
                 sx={{
                     padding: '16px',
@@ -52,31 +51,22 @@ const Classroom: React.FC<ClassroomProps> = ({ classRoom, goBack }) => {
                     boxSizing: 'border-box'
                 }}
             >
-                <Box
-                    sx={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        mb: 4
-                    }}
-                >
-                    <Typography variant="h4">AIRBRIDGE CURSO DE IDIOMAS</Typography>
-                    <Box component="img" src="/path/to/icon.png" alt="Icon" sx={{ width: '40px', height: '40px' }} />
-                </Box>
 
                 <Typography variant="h5" sx={{ mb: 2 }}>{levelName}</Typography>
-                <Button variant="contained" sx={{ mb: 4, bgcolor: '#005CBA', '&:hover': { bgcolor: '#003974' } }}>Download PDF</Button>
-
-                <Typography variant="body1" sx={{ mb: 2 }}>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-                </Typography>
-
-                <Typography variant="body1" sx={{ mb: 4 }}>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-                </Typography>
+                <Box    
+                    sx={{
+                        width: '80%', margin: 'auto', padding: 2,
+                        display: 'flex', justifyContent: 'space-around', alignItems: 'center'
+                    }}
+                >
+                    <Button variant="contained" sx={{ bgcolor: '#005CBA', '&:hover': { bgcolor: '#003974' } }}>Download PDF</Button>
+                    <Button variant="contained" color="primary" sx={{ bgcolor: '#005CBA', '&:hover': { bgcolor: '#003974' } }}>Test</Button>
+                    <Button variant="contained" color="secondary" sx={{ bgcolor: '#005CBA', '&:hover': { bgcolor: '#003974' } }}>Agende aula particular</Button>
+                    
+                </Box>
 
                 <Grid container spacing={2}>
-                    {[...Array(classRoom.videoCount)].map((_, index) => (
+                    {classroom?.classrooms.map((cr, index) => (
                         <Grid item xs={4} sm={2} key={index}>
                             <Button
                                 variant="contained"
@@ -89,9 +79,9 @@ const Classroom: React.FC<ClassroomProps> = ({ classRoom, goBack }) => {
                                     borderRadius: '8px',
                                     '&:hover': { bgcolor: '#03C8FF' }
                                 }}
-                                onClick={() => handleClassSelect(index + 1)}
+                                onClick={() => handleClassSelect(cr.number)}
                             >
-                                Class {index + 1}
+                            {cr.title}
                             </Button>
                         </Grid>
                     ))}
@@ -105,30 +95,9 @@ const Classroom: React.FC<ClassroomProps> = ({ classRoom, goBack }) => {
                         mt: 4
                     }}
                 >
-                    <Button variant="contained" color="primary" sx={{ bgcolor: '#005CBA', '&:hover': { bgcolor: '#003974' } }}>Test</Button>
-                    <Button variant="contained" color="secondary" sx={{ bgcolor: '#42ACFF', '&:hover': { bgcolor: '#03C8FF' } }}>Agende aula particular</Button>
-                </Box>
-
-                <Box
-                    sx={{
-                        position: 'fixed',
-                        bottom: 0,
-                        width: '100%',
-                        bgcolor: '#003974',
-                        padding: '10px 0',
-                        display: 'flex',
-                        justifyContent: 'space-around'
-                    }}
-                >
-                    <Box component="img" src="/path/to/icon1.png" alt="Icon 1" sx={{ width: '40px', height: '40px' }} />
-                    <Box component="img" src="/path/to/icon2.png" alt="Icon 2" sx={{ width: '40px', height: '40px' }} />
-                    <Box component="img" src="/path/to/icon3.png" alt="Icon 3" sx={{ width: '40px', height: '40px' }} />
-                    <Box component="img" src="/path/to/icon4.png" alt="Icon 4" sx={{ width: '40px', height: '40px' }} />
+                    
                 </Box>
             </Box>
-        ) : (
-            <Videos level={levelName} goBack={goBack} videoIndex={selectedVideo} />
-        )
     )
 }
 

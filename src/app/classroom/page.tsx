@@ -2,7 +2,8 @@
 import { Box, Button, Typography, Snackbar } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import MeusCursos from "@/components/course/myCourses";
+import axiosInstance from "../../../axios";
+import Material from "@/components/material/page";
 
 //component
 interface Item {
@@ -22,21 +23,19 @@ interface PageProps {
     searchParams: { [key: string]: string | string[] | undefined }
 }
 
-export default function Classroom({searchParams}: PageProps) {
+export default function Classroom({ searchParams }: PageProps) {
     const router = useRouter()
-    const { course, level, classs } = searchParams
-    const [classroom, setClassroom] = useState<number | null>(parseInt(classs));
+    const course = '667410f8a557fa2dad807aef'
+    const { level, classs } = searchParams
+    const [classNumber, setClassNumber] = useState<number>(parseInt(classs) || 1)
+    const [loading, setLoading] = useState<Boolean>(true)
+    const [classroom, setClassroom] = useState<Array | null>([]);
+    const lesson = classroom.filter((l) => l.number === classNumber)[0]
     const [videoIndex, setVideoIndex] = useState<number>(0);
-
-    const videos = [
-        "https://www.youtube.com/embed/PqvaEVV_zNg?si=t_rYPv-scLpawiSn",
-        "https://www.youtube.com/embed/another_video_id",
-        "https://www.youtube.com/embed/yet_another_video_id"
-    ] // Lista de URLs de vídeos
 
     useEffect(() => {
         // Aqui você pode chamar a função para fazer a solicitação HTTP
-        // httpRequest();
+        httpRequest();
     }, [])
 
     const handleGoBack = () => {
@@ -57,8 +56,24 @@ export default function Classroom({searchParams}: PageProps) {
 
     // Função para a solicitação HTTP, você pode implementá-la conforme necessário
     const httpRequest = async () => {
-        // Implementação da solicitação HTTP
+        try {
+            setLoading(true)
+            const body = {
+                course: course,
+                module: level
+            }
+            const response = await axiosInstance.post(`/course/attend-class`, body)
+            console.log(response.data)
+            setClassroom(response.data)
+            setLoading(false)
+        } catch (error) {
+            console.log(error)
+            setLoading(false)
+        }
+
     }
+    if (loading)
+        return <Typography>loading</Typography>
 
     return (
         <Box
@@ -73,12 +88,12 @@ export default function Classroom({searchParams}: PageProps) {
             }}
         >
             {/* <Button onClick={goBack} sx={{ marginBottom: '10px' }}>Go Back</Button> */}
-            <Typography variant="h5" sx={{ marginBottom: '10px' }}>List Videos</Typography>
+            {/* <Typography variant="h5" sx={{ marginBottom: '10px' }}>List Videos</Typography>
             <Typography variant="h6" sx={{ marginBottom: '20px' }}>Module {level}</Typography>
-            <Button variant="contained" color="primary" onClick={handleWatchVideo} sx={{ marginBottom: '20px' }}>Voltar para sala de aula</Button>
+            <Button variant="contained" color="primary" onClick={handleWatchVideo} sx={{ marginBottom: '20px' }}>Voltar para sala de aula</Button> */}
             <Box textAlign="center" sx={{ marginBottom: '20px', position: 'relative', paddingBottom: '56.25%', height: 0, overflow: 'hidden', maxWidth: '100%' }}>
                 <iframe
-                    src={videos[videoIndex]}
+                    src={lesson.video}
                     title="YouTube video player"
                     frameBorder="0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -94,17 +109,19 @@ export default function Classroom({searchParams}: PageProps) {
                     }}
                 ></iframe>
             </Box>
-            <Box display="flex" justifyContent="space-between" sx={{ marginTop: '20px' }}>
-                <Button variant="contained" color="secondary" onClick={handlePrevious} disabled={videoIndex === 0}>
+            <Box>
+                <Typography variant="subtitle1">{lesson.title}</Typography>
+                <Typography variant="body2">{lesson.description}</Typography>
+            </Box>
+            <Box display="flex" justifyContent="space-between" sx={{ width: '50%', margin: 'auto', marginTop: '20px' }}>
+                <Button variant="contained" color="secondary" onClick={handlePrevious} disabled={classNumber === 1}>
                     Anterior
                 </Button>
-                <Button variant="contained" color="secondary" onClick={handleNext} disabled={videoIndex === videos.length - 1}>
+                <Button variant="contained" color="secondary" onClick={handleNext} disabled={classNumber === classroom.length}>
                     Próximo
                 </Button>
             </Box>
-            <Box sx={{ marginTop: '20px' }}>
-                <MeusCursos />
-            </Box>
+            <Material lesson={lesson} />
         </Box>
     )
 }

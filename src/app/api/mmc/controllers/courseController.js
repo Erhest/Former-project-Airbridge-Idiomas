@@ -1,10 +1,12 @@
 const express = require('express');
 const router = express.Router();
 const Course = require('../models/Course')
+const Classroom = require('../models/Classroom')
 const bcrypt = require("bcryptjs")
 const jwt = require('jsonwebtoken');
 const authConfig = require('../../db/config.json')
 const middlewares = require('../middlewares/auth')
+const mongoose = require('mongoose');
 
 function gerationToken(params = {}) {
   return jwt.sign(params, authConfig.secret, {
@@ -25,19 +27,85 @@ module.exports = function async() {
 
     } catch (error) {
       console.log(error)
-      res.status(500).json({ error: error });
+      return res.status(500).json({ error: error });
     }
   });
 
-  router.post('/create', async (req, res) => {
+  router.get('/list-course/:id', async (req, res) => {
+    try {
+      const id = req.params.id
+      const aggregationPipeline = [
+        {
+          $match: { course: new mongoose.Types.ObjectId(id), status: true }
+        },
+        {
+          $lookup: {
+            from: 'courses',
+            localField: 'course',
+            foreignField: '_id',
+            as: 'courseDetails'
+          }
+        },
+        {
+          $unwind: '$courseDetails'
+        },
+        {
+          $group: {
+            _id: '$module',
+            classrooms: { $push: '$$ROOT' }
+          }
+        },
+        {
+          $project: {
+            module: '$_id',
+            classrooms: 1,
+            _id: 0
+          }
+        },
+        {
+          $group: {
+            _id: '$classrooms.courseDetails._id',
+            course: { $first: '$classrooms.courseDetails' },
+            modules: { $push: { modulo: '$module', classrooms: '$classrooms' } }
+          }
+        },
+        {
+          $project: {
+            _id: 0,
+            course: {
+              _id: { $arrayElemAt: ['$course._id', 0] },
+              name: { $arrayElemAt: ['$course.name', 0] },
+              description: { $arrayElemAt: ['$course.description', 0] },
+              modules: { $arrayElemAt: ['$course.modules', 0] },
+              avatar: { $arrayElemAt: ['$course.avatar', 0] },
+              workload: { $arrayElemAt: ['$course.workload', 0] },
+            },
+            modules: 1
+          }
+        }
+      ];
+
+      const response = await Classroom.aggregate(aggregationPipeline).exec();
+      console.log(response)
+
+      return res.status(200).json(...response);
+
+    } catch (error) {
+      console.log(error)
+      res.status(500).json({ error: error });
+    }
+
+  });
+
+  router.post('/attend-class', async (req, res) => {
     try {
       const body = req.body
-      const newCourse = new Course({
-        ...body
-      });
+      const filter = {course: body.course, module: body.module, status: true}
 
-      const course = await newCourse.save();
-      res.status(200).json(course);
+      const response = await Classroom.find(filter)
+      console.log(response)
+
+      return res.status(200).json(response);
 
     } catch (error) {
       console.log(error)

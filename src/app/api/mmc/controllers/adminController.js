@@ -4,6 +4,7 @@ const User = require('../models/User')
 const Course = require('../models/Course')
 const Exercise = require('../models/Exercise')
 const Challenge = require('../models/Challenge')
+const Classroom = require('../models/Classroom')
 const bcrypt = require("bcryptjs")
 const jwt = require('jsonwebtoken');
 const authConfig = require('../../db/config.json')
@@ -59,6 +60,22 @@ module.exports = function async() {
       console.log(newChallenge)
       const challenge = await newChallenge.save();
       return res.status(200).json(challenge);
+
+    } catch (error) {
+      console.log(error)
+      return res.status(500).json({ error: error });
+    }
+  });
+
+  router.post('/create-classroom', async (req, res) => {
+    try {
+      const body = req.body
+      const newClassroom = new Classroom({
+        ...body
+      });
+      console.log(newClassroom)
+      const classroom = await newClassroom.save();
+      return res.status(200).json(classroom);
 
     } catch (error) {
       console.log(error)
