@@ -1,7 +1,13 @@
 // pages/admin.js
-import React, { useState } from 'react'
-import { Drawer, AppBar, Toolbar, List, Typography, Divider, ListItem, ListItemIcon, ListItemText, CssBaseline, IconButton } from '@mui/material'
-import { Menu as MenuIcon, Inbox as InboxIcon, Mail as MailIcon, ChevronLeft as ChevronLeftIcon } from '@mui/icons-material'
+import React, { useState, useEffect } from 'react'
+import {
+  Drawer, AppBar, Toolbar, List, Typography, Divider, ListItem,
+  ListItemIcon, ListItemText, CssBaseline, IconButton, Box
+} from '@mui/material'
+import {
+  Menu as MenuIcon, Inbox as InboxIcon, Mail as MailIcon,
+  ChevronLeft as ChevronLeftIcon
+} from '@mui/icons-material'
 import { styled } from '@mui/system'
 import { useTheme } from '@mui/material/styles'
 import useMediaQuery from '@mui/material/useMediaQuery'
@@ -20,8 +26,8 @@ const drawerWidth = 240
 
 const Root = styled('div')({
   display: 'flex',
-  backgroundColor: '#003974', 
   minHeight: '100vh',
+  backgroundColor: 'rgba(66, 172, 255, 0)', 
 })
 
 const AppBarStyled = styled(AppBar)({
@@ -42,8 +48,9 @@ const DrawerStyled = styled(Drawer)(({ theme, open }) => ({
 const Content = styled('main')(({ theme }) => ({
   flexGrow: 1,
   padding: theme.spacing(3),
-  backgroundColor: '#42ACFF', 
-  color: '#fff', 
+  backgroundColor: 'rgba(66, 172, 255, 0)',
+  color: '#fff',
+  minHeight: 'calc(100vh - 64px)',
 }))
 
 const ToolbarStyled = styled('div')(({ theme }) => theme?.mixins?.toolbar)
@@ -53,6 +60,11 @@ function Admin() {
   const [selectedComponent, setSelectedComponent] = useState(<Alunos />)
   const theme = useTheme()
   const isSmUp = useMediaQuery(theme.breakpoints.up('sm'))
+
+  useEffect(() => {
+    document.body.style.background = 'none'
+    document.body.style.backgroundColor = 'rgba(66, 172, 255, 0)'
+  }, [])
 
   const handleDrawerToggle = () => {
     setOpen(!open)
@@ -127,7 +139,7 @@ function Admin() {
             <ListItemIcon><InboxIcon /></ListItemIcon>
             <ListItemText primary="Desafio" />
           </ListItem>
-          <ListItem button onClick={() => handleComponentChange(<AgendarAula />)}> 
+          <ListItem button onClick={() => handleComponentChange(<AgendarAula />)}>
             <ListItemIcon><MailIcon /></ListItemIcon>
             <ListItemText primary="Agendar Aula" />
           </ListItem>
