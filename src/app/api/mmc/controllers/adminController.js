@@ -19,6 +19,7 @@ module.exports = function async() {
     return res.status(200).json(user);
   });
 
+  // CURSO
   router.post('/create-course', async (req, res) => {
     try {
       const body = req.body
@@ -35,22 +36,7 @@ module.exports = function async() {
     }
   });
 
-  router.post('/create-exercise', async (req, res) => {
-    try {
-      const body = req.body
-      const newExercise = new Exercise({
-        ...body
-      });
-      console.log(newExercise)
-      const exercise = await newExercise.save();
-      return res.status(200).json(exercise);
-
-    } catch (error) {
-      console.log(error)
-      return res.status(500).json({ error: error });
-    }
-  });
-
+  // CHALLENGE 
   router.post('/create-challenge', async (req, res) => {
     try {
       const body = req.body
@@ -67,6 +53,7 @@ module.exports = function async() {
     }
   });
 
+  // AULA
   router.post('/create-classroom', async (req, res) => {
     try {
       const body = req.body
@@ -81,6 +68,107 @@ module.exports = function async() {
       console.log(error)
       return res.status(500).json({ error: error });
     }
+  });
+
+  // EXERCICIO
+  router.post('/create-exercise', async (req, res) => {
+    try {
+      const body = req.body
+      if(body._id){
+        ex = body
+        delete ex._id
+        const exercise = await Exercise.findByIdAndUpdate(body._id, ex)
+        return res.status(200).json(exercise);
+      }else{
+        const newExercise = new Exercise({
+          ...body
+        });
+        console.log(newExercise)
+        const exercise = await newExercise.save();
+        return res.status(200).json(exercise);
+      }
+
+    } catch (error) {
+      console.log(error)
+      return res.status(500).json({ error: error });
+    }
+  });
+
+  router.get('/list-exercises', async (req, res) => {
+    try {
+      // const result = await Exercise.updateMany(
+      //   { theme: null },
+      //   { $set: { theme: "Greetings & Farewell"} }
+      // );
+      // return 
+      const exercises = await Exercise.aggregate([
+        {
+          $lookup: {
+            from: 'courses', // Nome da coleção de cursos
+            localField: 'course',
+            foreignField: '_id',
+            as: 'courseDetails'
+          }
+        },
+        {
+          $unwind: '$courseDetails'
+        },
+        {
+          $group: {
+            _id: {
+              course: '$course',
+              courseName: '$courseDetails._id',
+              module: '$module'
+            },
+            exercises: {
+              $push: {
+                _id: '$_id',
+                course: '$course',
+                question: '$question',
+                module: '$module',
+                response: '$response',
+                optionsButton: '$optionsButton',
+                image: '$image',
+                audio: '$audio',
+                character: '$character',
+                theme: '$theme',
+                test: '$test',
+                status: '$status',
+              }
+            }
+          }
+        },
+        {
+          $group: {
+            _id: {
+              course: '$_id.course',
+              courseName: '$_id.courseName'
+            },
+            modules: {
+              $push: {
+                name: '$_id.module',
+                exercises: '$exercises'
+              }
+            }
+          }
+        },
+        {
+          $project: {
+            _id: 0,
+            course: '$_id.courseName',
+            modules: 1
+          }
+        }
+      ]);
+      console.log(exercises)
+
+      return res.status(200).json(exercises);
+
+    } catch (error) {
+      console.log(error)
+      res.status(500).json({ error: error });
+    }
+
   });
 
   router.post('/register', async (req, res) => {

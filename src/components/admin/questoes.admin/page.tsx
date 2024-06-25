@@ -1,13 +1,17 @@
-import { Box, Button, Chip, FormControl, InputLabel, MenuItem, Modal, Select, Switch, TextField, Typography } from '@mui/material'
-import React, { useEffect, useState } from 'react'
+import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Chip, FormControl, InputLabel, MenuItem, Modal, Select, Snackbar, Switch, TextField, Tooltip, Typography } from '@mui/material'
+import React, { useEffect, useMemo, useState } from 'react'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import axiosInstance from '../../../../axios'
+import { Height } from '@mui/icons-material';
 
 const style = {
   position: 'absolute' as 'absolute',
   top: '50%',
   left: '50%',
   transform: 'translate(-50%, -50%)',
-  width: 500,
+  width: '80%',
+  height: "80%",
+  overflowY: 'auto',
   bgcolor: 'background.paper',
   border: '2px solid #000',
   boxShadow: 24,
@@ -15,24 +19,72 @@ const style = {
 };
 
 const ExerciseAdmin = () => {
+  const [themes, setThemes] = useState<Array>(['Greetings & Farewell', 'Personal Information', 'Treatment Pronouns', 'Hints on Politeness', 'Verb to be and Personal Pronouns', 'The Alphabet & Spelling', 'Numbers', 'MATH OPERATIONS / CHARACTERS', 'Countries and Nationality', 'Indefinite / Definite Articles', 'Regular and irregular plural forms', 'Demonstrative Pronouns', 'Present Simple', 'Imperatives', 'Colors', 'Professions', 'Animals', 'Subjects', 'Likes / Dislikes', 'Physical Description', 'Personality / Adjectives', 'Good x bad', 'Family', 'Possessive case', 'Possessive Adjectives', 'Giving directions', 'Prepositions of place', 'Prepositions of location', 'Prepositions of time', 'date'])
   const [loading, setLoading] = useState<Boolean>(true)
   const [courses, setCourses] = useState<Array>([])
-  const [themes, setThemes] = useState<Array>(['Greetings & Farewell', 'Personal Information', 'Treatment Pronouns', 'Hints on Politeness', 'Verb to be and Personal Pronouns', 'The Alphabet & Spelling', 'Numbers', 'MATH OPERATIONS / CHARACTERS', 'Countries and Nationality', 'Indefinite / Definite Articles', 'Regular and irregular plural forms', 'Demonstrative Pronouns', 'Present Simple', 'Imperatives', 'Colors', 'Professions', 'Animals', 'Subjects', 'Likes / Dislikes', 'Physical Description', 'Personality / Adjectives', 'Good x bad', 'Family', 'Possessive case', 'Possessive Adjectives', 'Giving directions', 'Prepositions of place', 'Prepositions of location', 'Prepositions of time', 'date'])
   const [classroom, setClassroom] = useState<Object>({})
   const [questions, setQuestions] = useState<Object>({})
+  const [exercises, setExercises] = useState<Object>([])
+  const [courseID, setCourseID] = useState(null)
   const [open, setOpen] = useState(false);
-  const handleOpen = () => setOpen(true);
-  const handleClose = () => setOpen(false);
+  const [openSnackbar, setOpenSnackbar] = useState(false)
+  const [message, setMessage] = useState<String>('')
+  const [txtSearch, setTxtSearch] = useState('')
   const characters = ['Kenji', 'Luna', 'Kelvin', 'Viktor', 'Mark', 'Kitty', 'Darwin', 'Jim']
+  const listExerciseCourse = exercises?.filter((item) => item.course == courseID)[0]
 
+  const filterList = useMemo(() => {
+    const id = listExerciseCourse?.course;
+    const txtTrimmed = txtSearch.trim().toLowerCase();
+  
+    const filteredModules = listExerciseCourse?.modules.map((module) => {
+      const filteredExercises = module?.exercises.filter((ex) => {
+        return (
+          (ex?.question && ex.question.toLowerCase().includes(txtTrimmed)) ||
+          (ex?.theme && ex.theme.toLowerCase().includes(txtTrimmed)) ||
+          (ex?.character && ex.character.toLowerCase().includes(txtTrimmed)) ||
+          (ex?.response && ex.response.some((res) => res.toLowerCase().includes(txtTrimmed))) ||
+          (ex?.optionsButton && ex.optionsButton.some((opt) => opt.toLowerCase().includes(txtTrimmed)))
+        );
+      });
+  
+      return {
+        ...module,
+        exercises: filteredExercises
+      };
+    });
+  
+    return { course: id, modules: filteredModules };
+  }, [listExerciseCourse, txtSearch]);
+
+  const handleClickSnackbar = (message: String) => () => {
+    setMessage(message)
+    setOpenSnackbar(true);
+  }
+
+  const handleCloseSnackbar = () => {
+    setOpenSnackbar(false);
+  }
+
+  const handleOpen = () => setOpen(true);
+
+  const handleClose = () => {
+    setOpen(false)
+    setQuestions({})
+    document.querySelector('form').reset()
+  };
 
   useEffect(() => {
     httpRequestCourse()
-
+    httpRequest()
     return () => {
 
     }
   }, [])
+
+  useEffect(() => {
+    httpRequest()
+  }, [courseID])
 
   const handleDelete = (name: string, array: string) => {
     if (questions[array] && Array.isArray(questions[array])) {
@@ -43,11 +95,27 @@ const ExerciseAdmin = () => {
     }
   }
 
+  const httpRequest = async () => {
+    if (!courseID)
+      return
+    try {
+      setLoading(true)
+      const response = await axiosInstance.get(`/admin/list-exercises`)
+      console.log(response)
+      setExercises(response.data)
+      setLoading(false)
+    } catch (error) {
+      console.log(error)
+      setLoading(false)
+    }
+  }
+
   const httpRequestCourse = async () => {
     try {
       setLoading(true)
       const response = await axiosInstance.get(`/course`)
       console.log(response.data)
+      setCourseID(response.data[0]?._id)
       setCourses(response.data)
       setLoading(false)
     } catch (error) {
@@ -78,18 +146,41 @@ const ExerciseAdmin = () => {
 
   const handleCreateExercise = async (e: Event) => {
     e.preventDefault()
-    console.log(questions)
+    handleClickSnackbar('Inserir curso')
     const body = {
       ...questions
     }
+    if (!questions.course)
+      return alert('Inserir curso') // handleClickSnackbar('Inserir curso')
+    if (!questions.module)
+      return alert('Inserir módulo') // handleClickSnackbar('Inserir módulo')
+    if (!questions.character)
+      return alert('Inserir personagem') // handleClickSnackbar('Inserir personagem')
+    if (!questions.theme)
+      return alert('Inserir tema') // handleClickSnackbar('Inserir tema')
+    if (!questions.question)
+      return alert('Inserir questão') // handleClickSnackbar('Inserir questão')
+    if (!questions.response)
+      return alert('Inserir resposta') // handleClickSnackbar('Inserir resposta')
+    if (!questions.status)
+      if (!confirm("O exercício realmente ficara oculto?\nEither OK or Cancel."))
+        return
+
+    console.log(questions)
     try {
       const response = await axiosInstance.post(`/admin/create-exercise`, body)
       console.log(response.data)
-      setQuestions({})
+      handleClose()
     } catch (error) {
       console.log(error)
+      alert('Error, tente novemente!\n' + error.message)
     }
-    document.querySelector('form').reset()
+  }
+
+  const handleUpdateExercise = (item: Object) => {
+    console.log(item)
+    setQuestions(item)
+    handleOpen()
   }
 
   if (loading)
@@ -97,8 +188,145 @@ const ExerciseAdmin = () => {
 
   return (
     <Box>
-      <Button>Criar</Button>
-      <Button onClick={handleOpen}>Criar questões</Button>
+      <Button onClick={handleOpen} variant='contained' mx='auto'>Criar questões</Button>
+      <Box sx={{
+        my: 2
+      }}>
+        <FormControl fullWidth>
+          <InputLabel id="demo-simple-select-label">Curso</InputLabel>
+          <Select
+            required
+            labelId="demo-simple-select-label"
+            id="demo-simple-select"
+            label="Age"
+            defaultChecked={courses[0]?._id}
+            defaultValue={courses[0]?._id}
+            onChange={(e) => setCourseID(e.target.value)}
+            sx={{ bgcolor: 'white' }}
+          >
+            {
+              courses.map((c, i) => (
+                <MenuItem value={c._id} key={i}>{c.name}</MenuItem>
+              ))
+            }
+          </Select>
+        </FormControl>
+      </Box>
+      <Box
+
+      >
+        {filterList?.modules?.map((c, i) => (
+          <Accordion key={i}  >
+
+            <AccordionSummary
+              expandIcon={<ExpandMoreIcon />}
+              aria-controls="panel1-content"
+              id="panel1-header"
+            >
+              <Box
+                sx={{
+                  width: '100%',
+                  display: 'flex', justifyContent: 'space-between', px: 2
+                }}
+              >
+                <Typography fontWeight='bold'>{c.name}</Typography>
+                <Typography fontWeight='bold'>Exercícios: {c?.exercises?.length}</Typography>
+              </Box>
+            </AccordionSummary>
+            <AccordionDetails
+              sx={{
+                maxHeight: '60vh',
+                overflowY: 'auto'
+              }}
+            >
+              <TextField
+                label="Pesquisar"
+                onChange={(e) => setTxtSearch(e.target.value)}
+                fullWidth />
+              {
+                c?.exercises?.map((ex, j) => (
+                  <Box
+                    display='flex'
+                    justifyContent='space-between'
+                    alignItems='center'
+                    flexWrap='wrap'
+                    border='1px solid'
+                    borderRadius='1em'
+                    padding={2}
+                    marginY={2}
+                    gap={2}
+                  >
+                    <Box>
+                      <Box component='fieldset' sx={{ p: 1, borderRadius: 1 }}>
+                        <Box component='legend' sx={{ px: 1 }}>Pergunta</Box>
+                        <Typography variant='subtitle1'>{ex.question}</Typography>
+                      </Box>
+
+                      <Box component='fieldset' sx={{ p: 1, borderRadius: 1 }}>
+                        <Box component='legend' sx={{ px: 1 }}>Resposta</Box>
+                        {ex.response.map((r, k) => (
+                          <Button key={k} variant='contained' sx={{ mx: 1 }}>{r}</Button>
+                        ))}
+                      </Box>
+
+                      <Box component='fieldset' sx={{ p: 1, borderRadius: 1 }}>
+                        <Box component='legend' sx={{ px: 1 }}>Opções</Box>
+                        {ex.optionsButton.map((r, k) => (
+                          <Button key={k} variant='outlined' sx={{ mx: 1 }}>{r}</Button>
+                        ))}
+                      </Box>
+
+                      <Box component='fieldset' sx={{ p: 1, borderRadius: 1 }}>
+                        <Box component='legend' sx={{ px: 1 }}>Tema</Box>
+                        <Typography>{ex?.theme}</Typography>
+                      </Box>
+                    </Box>
+
+                    <Box
+                      sx={{
+                        height: '100%',
+                        display: 'flex', justifyContent: 'space-between', alignItems: 'center'
+                      }}
+                    >
+                      <img src='' alt={ex?.character} />
+                      <Box>
+                        <Box
+                          sx={{
+                            display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: 2
+                          }}
+                        >
+                          <Tooltip title={ex?.test ? 'Click para alterar apenas para exercício' : 'Click para alterar para prova/exercicio'}>
+                            <Button variant='outlined' color={ex?.test ? 'success' : 'error'}>{ex?.test ? 'Exercício/Prova' : 'Exercício'}</Button>
+                          </Tooltip>
+                          <Tooltip title={ex?.status ? 'Click para Ocultar o exercício' : 'Click para tornar exercício visível'}>
+                            <Button variant={ex?.status ? 'contained' : 'text'} color={ex?.status ? 'success' : 'error'}>{ex?.status ? 'Visível' : 'Oculto'}</Button>
+                          </Tooltip>
+                          <Tooltip title='Alterar exercício'>
+                            <Button variant='contained' onClick={() => handleUpdateExercise(ex)}>Atualizar exercício</Button>
+                          </Tooltip>
+                          <Tooltip title='Deletar exercício'>
+                            <Button variant='text' color='error'>Deletar exercício</Button>
+                          </Tooltip>
+                        </Box>
+
+                      </Box>
+                    </Box>
+                  </Box>
+                ))
+              }
+            </AccordionDetails>
+          </Accordion>
+        ))}
+      </Box>
+
+      <Snackbar
+        anchorOrigin={{ "vertical": 'top', "horizontal": 'right' }}
+        open={openSnackbar}
+        autoHideDuration={5000}
+        onClose={handleCloseSnackbar}
+        message='test'
+      />
+
       <Modal
         open={open}
         onClose={handleClose}
@@ -107,22 +335,32 @@ const ExerciseAdmin = () => {
       >
         <Box sx={style}>
           <Typography id="modal-modal-title" variant="h6" component="h2" textAlign='center'>
-            Criar questões.
+            Inserir Exercício.
           </Typography>
-          <form>
-            <Box sx={{ mt: 2, width: '90%', margin: 'auto', maxHeight: '600px', overflowY: 'auto' }}>
+          <form onSubmit={handleCreateExercise}>
+            <Box
+              sx={{
+                mt: 2,
+                display: 'flex', flexDirection: 'column', gap: 2
+              }}>
               <FormControl fullWidth>
                 <InputLabel id="demo-simple-select-label">Curso</InputLabel>
                 <Select
                   required
                   labelId="demo-simple-select-label"
                   id="demo-simple-select"
-                  label="Age"
+                  label="Course"
+                  defaultValue={questions?.course}
+                  defaultChecked={questions?.course}
+                  inputProps={{
+                    name: 'Course',
+                    id: 'uncontrolled-native',
+                  }}
                   onChange={(e) => setQuestions({ ...questions, course: e.target.value })}
                 >
                   {
                     courses.map((c, i) => (
-                      <MenuItem value={c._id} key={i}>{c.name}</MenuItem>
+                      <MenuItem value={c._id} key={i} >{c.name}</MenuItem>
                     ))
                   }
                 </Select>
@@ -135,12 +373,18 @@ const ExerciseAdmin = () => {
                   labelId="demo-simple-select-label"
                   id="demo-simple-select"
                   label="module"
+                  defaultValue={questions?.module}
+                  defaultChecked={questions?.module}
+                  inputProps={{
+                    name: 'module',
+                    id: 'uncontrolled-native',
+                  }}
                   onChange={(e) => setQuestions({ ...questions, module: e.target.value })}
                 >
                   {
                     courses.map(c => (
                       c.modules.map((m, i) => (
-                        <MenuItem value={m.code} key={i}>{m.name}</MenuItem>
+                        <MenuItem value={m.code} key={i} defaultChecked={m.code == questions?.module}>{m.name}</MenuItem>
                       ))
                     ))
                   }
@@ -153,6 +397,12 @@ const ExerciseAdmin = () => {
                   labelId="demo-simple-select-label"
                   id="demo-simple-select"
                   label="character"
+                  inputProps={{
+                    name: 'character',
+                    id: 'uncontrolled-native',
+                  }}
+                  defaultValue={questions?.character}
+                  defaultChecked={questions?.character}
                   onChange={(e) => setQuestions({ ...questions, character: e.target.value })}
                 >
                   {
@@ -163,7 +413,7 @@ const ExerciseAdmin = () => {
                 </Select>
               </FormControl>
               <Box>
-                <TextField id="outlined-basic" label="Questão (Pergunta, palavra, frase ...)" variant="outlined" type='text' fullWidth required
+                <TextField id="outlined-basic" label="Questão (Pergunta, palavra, frase ...)" variant="outlined" type='text' fullWidth required defaultValue={questions?.question}
                   onChange={(e) => setQuestions({ ...questions, question: e.target.value })}
                 />
               </Box>
@@ -174,14 +424,14 @@ const ExerciseAdmin = () => {
                 flexWrap='wrap'
               >
                 <TextField id="response" label="Resposta" variant="outlined" type='text'
-                  sx={{ width: '70%' }}
+                  sx={{ width: '80%' }}
                 />
                 <Button
                   onClick={() => handleInsertItem('response', 'response')}
                 >
                   ADD
                 </Button>
-                <Box sx={{ maxWidth: '400px', overflowX: 'auto', padding: 2 }}>
+                <Box sx={{ maxWidth: '100%', overflowX: 'auto', padding: 2 }}>
 
                   {
                     questions?.response?.map((r, i) => (
@@ -197,14 +447,14 @@ const ExerciseAdmin = () => {
                 flexWrap='wrap'
               >
                 <TextField id="options" label="Butões de Opção" variant="outlined" type='text'
-                  sx={{ width: '70%' }}
+                  sx={{ width: '80%' }}
                 />
                 <Button
                   onClick={() => handleInsertItem('options', 'optionsButton')}
                 >
                   ADD
                 </Button>
-                <Box sx={{ maxWidth: '400px', overflowX: 'auto', padding: 2 }}>
+                <Box sx={{ width: '100%', overflowX: 'auto', padding: 2 }}>
 
                   {
                     questions?.optionsButton?.map((r, i) => (
@@ -215,11 +465,13 @@ const ExerciseAdmin = () => {
               </Box>
               <Box>
                 <TextField id="outlined-basic" label="Image (nome img.webp)" variant="outlined" type='text' fullWidth
+                  defaultValue={questions?.image}
                   onChange={(e) => setQuestions({ ...questions, image: e.target.value })}
                 />
               </Box>
               <Box>
                 <TextField id="outlined-basic" label="Audio (nome audio.mp3)" variant="outlined" type='text' fullWidth
+                  defaultValue={questions?.audio}
                   onChange={(e) => setQuestions({ ...questions, audio: e.target.value })}
                 />
               </Box>
@@ -230,6 +482,12 @@ const ExerciseAdmin = () => {
                   labelId="demo-simple-select-label"
                   id="demo-simple-select"
                   label="theme"
+                  defaultValue={questions?.theme}
+                  defaultChecked={questions?.theme}
+                  inputProps={{
+                    name: 'theme',
+                    id: 'uncontrolled-native',
+                  }}
                   onChange={(e) => setQuestions({ ...questions, theme: e.target.value })}
                 >
                   {
@@ -264,7 +522,7 @@ const ExerciseAdmin = () => {
             </Box>
             <Box textAlign='center' marginY={4}>
               <Button variant='text' color='error' type='reset' onClick={handleClose}>Cancelar</Button>
-              <Button variant='contained' type='submit' onClick={handleCreateExercise}>Cadastrar</Button>
+              <Button variant='contained' type='submit'>{questions?._id ? 'Alterar' : 'Cadastrar'}</Button>
             </Box>
           </form>
         </Box>
