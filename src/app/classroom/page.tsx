@@ -75,6 +75,7 @@ export default function Classroom({ searchParams }: PageProps) {
     if (loading)
         return <Typography>loading</Typography>
 
+    console.log(lesson.video)
     return (
         <Box
             sx={{
@@ -93,7 +94,7 @@ export default function Classroom({ searchParams }: PageProps) {
             <Button variant="contained" color="primary" onClick={handleWatchVideo} sx={{ marginBottom: '20px' }}>Voltar para sala de aula</Button> */}
             <Box textAlign="center" sx={{ marginBottom: '20px', position: 'relative', paddingBottom: '56.25%', height: 0, overflow: 'hidden', maxWidth: '100%' }}>
                 <iframe
-                    src={lesson.video}
+                    src={`https://www.youtube.com/embed/${lesson.video}`}
                     title="YouTube video player"
                     frameBorder="0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
