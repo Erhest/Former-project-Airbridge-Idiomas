@@ -121,7 +121,8 @@ const ExerciseAdmin = () => {
     }
   }
 
-  const handleInsertItem = (element: String, array: String) => {
+  const handleInsertItem = (element: String, array: String, e: Event) => {
+    e.preventDefault()
     const ele = document.getElementById(element)
     if (ele.value.trim()) { // Verifica se o elemento foi encontrado
       setQuestions(prevQuestions => {
@@ -272,6 +273,7 @@ const ExerciseAdmin = () => {
                     padding={2}
                     marginY={2}
                     gap={2}
+                    key={j}
                   >
                     <Box>
                       <Box component='fieldset' sx={{ p: 1, borderRadius: 1 }}>
@@ -441,15 +443,15 @@ const ExerciseAdmin = () => {
                 alignItems='center'
                 flexWrap='wrap'
               >
-                <TextField id="response" label="Resposta" variant="outlined" type='text'
+                <TextField id="response" label="Resposta" variant="outlined" type='text' onKeyDown={(e) => e.key === 'Enter' ? handleInsertItem('response', 'response', e) : ''}
                   sx={{ width: '80%' }}
                 />
                 <Button
-                  onClick={() => handleInsertItem('response', 'response')}
+                  onClick={(e) => handleInsertItem('response', 'response', e)}
                 >
                   ADD
                 </Button>
-                <Box sx={{ maxWidth: '100%', overflowX: 'auto', padding: 2 }}>
+                <Box sx={{ width: '100%', overflowX: 'auto', padding: 2 }}>
 
                   {
                     questions?.response?.map((r, i) => (
@@ -464,11 +466,11 @@ const ExerciseAdmin = () => {
                 alignItems='center'
                 flexWrap='wrap'
               >
-                <TextField id="options" label="Butões de Opção" variant="outlined" type='text'
+                <TextField id="options" label="Butões de Opção" variant="outlined" type='text' onKeyDown={(e) => e.key === 'Enter' ? handleInsertItem('options', 'optionsButton', e) : ''}
                   sx={{ width: '80%' }}
                 />
                 <Button
-                  onClick={() => handleInsertItem('options', 'optionsButton')}
+                  onClick={(e) => handleInsertItem('options', 'optionsButton', e)}
                 >
                   ADD
                 </Button>

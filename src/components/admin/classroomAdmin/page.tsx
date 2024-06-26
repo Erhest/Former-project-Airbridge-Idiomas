@@ -1,7 +1,8 @@
-import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Chip, FormControl, InputLabel, MenuItem, Modal, Select, TextField, Tooltip, Typography } from '@mui/material'
+import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Chip, FormControl, InputLabel, MenuItem, Modal, Select, Switch, TextField, Tooltip, Typography } from '@mui/material'
 import React, { useEffect, useMemo, useState } from 'react'
 import axiosInstance from '../../../../axios'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { Key, PlayLesson } from '@mui/icons-material';
 
 const style = {
   position: 'absolute' as 'absolute',
@@ -21,18 +22,23 @@ const ClassroomAdmin = () => {
   const [loading, setLoading] = useState<Boolean>(true)
   const [courses, setCourses] = useState<Array>([])
   const [classroom, setClassroom] = useState<Array>([])
+  const [lesson, setLesson] = useState<Object>({})
   const [open, setOpen] = useState(false);
   const [courseID, setCourseID] = useState(null)
-  const handleOpen = () => setOpen(true);
+  const handleOpen = () => {
+    setOpen(true)
+    setLesson({})
+  };
   const handleClose = () => setOpen(false);
   const [txtSearch, setTxtSearch] = useState('')
 
   const listClassroomCourse = classroom?.filter((item) => item.courseId == courseID)[0]
 
-  console.log(listClassroomCourse)
+  console.log(lesson)
 
   const filterList = useMemo(() => {
     const id = listClassroomCourse?.courseId;
+    const name = listClassroomCourse?.courseName;
     const txtTrimmed = txtSearch.trim().toLowerCase();
 
     const filteredModules = listClassroomCourse?.modules.map((module) => {
@@ -52,7 +58,7 @@ const ClassroomAdmin = () => {
       };
     });
 
-    return { courseId: id, modules: filteredModules };
+    return { courseId: id, courseName: name, modules: filteredModules };
   }, [listClassroomCourse, txtSearch]);
 
 
@@ -61,21 +67,22 @@ const ClassroomAdmin = () => {
   }, [])
 
   const handleDelete = (name: string, array: string) => {
-    if (questions[array] && Array.isArray(questions[array])) {
-      const arr = questions[array].filter((item: string) => item !== name);
-      setQuestions({ ...questions, [array]: arr });
+    if (lesson[array] && Array.isArray(lesson[array])) {
+      const arr = lesson[array].filter((item: string) => item !== name);
+      setLesson({ ...lesson, [array]: arr });
     } else {
-      console.error(`Array ${array} not found in questions or is not an array`);
+      console.error(`Array ${array} not found in lesson or is not an array`);
     }
   }
 
-  const handleInsertItem = (element: String, array: String) => {
+  const handleInsertItem = (element: String, array: String, e: Event) => {
+    e.preventDefault()
     const ele = document.getElementById(element)
     if (ele.value.trim()) { // Verifica se o elemento foi encontrado
-      setQuestions(prevQuestions => {
-        const updatedArray = prevQuestions[array] ? [...prevQuestions[array], ele.value] : [ele.value];
+      setLesson(prevLesson => {
+        const updatedArray = prevLesson[array] ? [...prevLesson[array], ele.value] : [ele.value];
         return {
-          ...prevQuestions,
+          ...prevLesson,
           [array]: updatedArray
         }
       })
@@ -89,7 +96,6 @@ const ClassroomAdmin = () => {
     try {
       setLoading(true)
       const response = await axiosInstance.get(`/admin/list-classroom`)
-      console.log(response.data)
       setCourseID(response.data[0].courseId)
       setClassroom(response.data)
       setLoading(false)
@@ -99,37 +105,32 @@ const ClassroomAdmin = () => {
     }
   }
 
-  const criateChip = (name) => {
-    <Chip label={name} variant="outlined" onDelete={handleDelete} />
+  const createChip = (name, array) => {
+    return <Chip label={name} variant="outlined" onDelete={() => handleDelete(name, array)} />
   }
 
-  const handleCreateClasrrom = async () => {
+  const handleCreateClassrrom = async (e) => {
+    e.preventDefault()
+    if (!lesson.status)
+      if (!confirm("A aula realmente ficará oculta?\nEither OK or Cancel."))
+        return
     const body = {
-      course: '667410f8a557fa2dad807aef',
-      video: 'https://www.youtube.com/embed/PqvaEVV_zNg?si=kJBoAC1NQtlQhdWB',
-      image: ['https://airbridge.com.br/imgAluno/AlunoMateriaIngles/Basic/B1/xAula,P201.jpg.pagespeed.ic.8pOqc5EoMJ.webp'],
-      audio: ['https://drive.usercontent.google.com/download?id=1qTZdswIbMUFUwuqvsYd6wQYhtOoo12Fd&export=download&authuser=0&confirm=t&uuid=13cbdc06-c406-4d58-ba84-09e3011916ad&at=APZUnTWAcys-6AKh65lJYVC3BgDR:1719154129627', 'https://drive.usercontent.google.com/download?id=1c80Z7inpHDY_2e5R4WiQg7-1FwyTbVlE&export=download&authuser=0&confirm=t&uuid=29236184-233f-4d73-a0b1-9500b4ec23ff&at=APZUnTV4ATS4IRXXbJPkcfNJPewG:1719154128970'],
-      module: 'b1',
-      explanation: ['p**Em uma conversa, temos um início e um final. São chamados greetings e farewell. Os greetings são as palavras que usamos para iniciarmos uma conversa. Como exemplo, temos:', 'b**Hi', 'b**Hello', 'b**Hey', 'b**How are you?', 'b**What’s up?', 'b**Good morning', 'b**Good afternoon', 'b**Good evening', 'b**Nice to meet you', 'p**Já o farewell é a despedida, que é usada para encerrarmos uma conversa. Temos:', 'b**Bye', 'b**Bye bye', 'b**Goodbye', 'b**See you', 'b**See you later', 'b**See you soon', 'b**See you tomorrow', 'b**Good night', 'b**Take care', 'b**So long', 'b**Nice to meet you'], // p** - Paragrafo, b** - butão inline, s** - subtitulo, h** - titulo 
-      vocabulary: ['Hi', 'Hello', 'Hey', 'How are you?', 'What’s up?', 'Good morning', 'Good afternoon', 'Good evening', 'Nice to meet you', 'Bye', 'Bye bye', 'Goodbye', 'See you', 'See you later', 'See you soon', 'See you tomorrow', 'Good night', 'Take care', 'So long', 'Nice to meet you'],
-      avatar: 'https://airbridge.com.br/imgAluno/AlunoMateriaIngles/Basic/B1/xAula,P201.jpg.pagespeed.ic.8pOqc5EoMJ.webp',
-      title: 'Greetings and Farewell',
-      description: 'Como começar uma conversa, usando: oi, olá, como você está?, bom dia, boa tarde etc. E como terminar uma conversa, usando: tchau, adeus, boa noite, até logo, prazer em te conhecer etc.',
-      theme: 'Greetings and Farewell',
-      number: 1,
-      status: true,
+      ...lesson, number: parseInt(lesson.number)
     }
+    console.log(body)
     try {
       const response = await axiosInstance.post(`/admin/create-classroom`, body)
       console.log(response.data)
+      handleClose()
     } catch (error) {
       console.log(error)
+      alert('Error, tente novemente!\n' + error.message)
     }
   }
 
   const handleUpdateToggleClassroom = async (classroom: Object, value: String) => {
     const body = {
-      ...classroom, [value]: !classroom[value]
+      ...lesson, [value]: !classroom[value]
     }
     try {
       await axiosInstance.post(`/admin/create-classroom`, body)
@@ -151,7 +152,8 @@ const ClassroomAdmin = () => {
   }
 
   const handleUpdateClassroom = (item: Object) => {
-    setClassroom(item)
+    console.log(item)
+    setLesson(item)
     handleOpen()
   }
 
@@ -221,16 +223,17 @@ const ClassroomAdmin = () => {
               {
                 c?.classrooms?.map((cl, j) => (
                   <Box
-                    display='flex'
-                    justifyContent='space-between'
-                    alignItems='center'
-                    flexWrap='wrap'
-                    border='1px solid'
-                    borderRadius='1em'
-                    padding={2}
-                    marginY={2}
-                    gap={2}
-                    fontSize='0.5em'
+                  display='flex'
+                  justifyContent='space-between'
+                  alignItems='center'
+                  flexWrap='wrap'
+                  border='1px solid'
+                  borderRadius='1em'
+                  padding={2}
+                  marginY={2}
+                  gap={2}
+                  fontSize='0.5em'
+                  Key={j}
                   >
                     <Box>
                       <Box component='fieldset' sx={{ p: 1, borderRadius: 1 }}>
@@ -269,7 +272,7 @@ const ClassroomAdmin = () => {
                         display: 'flex', justifyContent: 'space-between', alignItems: 'center'
                       }}
                     >
-                      <img src={cl.avatar} alt={cl?.avatar}  width={100} height={100}/>
+                      <img src={cl.avatar} alt={cl?.avatar} width={100} height={100} />
                       <Box>
                         <Box
                           sx={{
@@ -297,7 +300,7 @@ const ClassroomAdmin = () => {
         ))}
 
       </Box>
-      {/* 
+
       <Modal
         open={open}
         onClose={handleClose}
@@ -308,20 +311,28 @@ const ClassroomAdmin = () => {
           <Typography id="modal-modal-title" variant="h6" component="h2" textAlign='center'>
             Inserir uma nova aula no curso.
           </Typography>
-          <Box sx={{ mt: 2, width: '90%', margin: 'auto', maxHeight: '600px', overflowY: 'auto' }}>
-            <form>
+          <form onSubmit={handleCreateClassrrom}>
+            <Box sx={{
+              mt: 2,
+              display: 'flex', flexDirection: 'column', gap: 2
+            }}>
               <FormControl fullWidth>
                 <InputLabel id="demo-simple-select-label">Curso</InputLabel>
                 <Select
                   required
                   labelId="demo-simple-select-label"
                   id="demo-simple-select"
-                  value={classroom[0].courseId}
-                  label="Age"
-                  onChange={(e) => setClassroom({ ...classroom, course: e.target.value })}
+                  defaultValue={lesson?.module}
+                  defaultChecked={lesson?.module}
+                  label="Curso"
+                  inputProps={{
+                    name: 'module',
+                    id: 'uncontrolled-native',
+                  }}
+                  onChange={(e) => setLesson({ ...lesson, course: e.target.value })}
                 >
                   {
-                    courses.map((c, i) => (
+                    classroom.map((c, i) => (
                       <MenuItem value={c.courseId} key={i}>{c.courseName}</MenuItem>
                     ))
                   }
@@ -334,47 +345,54 @@ const ClassroomAdmin = () => {
                   required
                   labelId="demo-simple-select-label"
                   id="demo-simple-select"
-                  value={classroom[0].modules[0].code}
+                  defaultValue={lesson?.module}
+                  defaultChecked={lesson?.module}
                   label="module"
-                  onChange={(e) => setClassroom({ ...classroom, module: e.target.value })}
+                  inputProps={{
+                    name: 'module',
+                    id: 'uncontrolled-native',
+                  }}
+                  onChange={(e) => setLesson({ ...lesson, module: e.target.value })}
                 >
                   {
-                    courses.map(c => (
-                      c.modules.map((m, i) => (
-                        <MenuItem value={m.code} key={i}>{m.name}</MenuItem>
-                      ))
+                    classroom[0].modules.map((c, i) => (
+                      <MenuItem value={c.moduleName} key={i}>{c.moduleName}</MenuItem>
                     ))
                   }
                 </Select>
               </FormControl>
+
               <Box>
                 <TextField id="outlined-basic" label="Título da aula" variant="outlined" type='text' fullWidth required
-                  onChange={(e) => setClassroom({ ...classroom, title: e.target.value })}
+                  defaultValue={lesson?.title}
+                  onChange={(e) => setLesson({ ...lesson, title: e.target.value })}
                 />
               </Box>
               <Box>
-                <TextField id="outlined-basic" label="Descrição da aula" variant="outlined" type='text' fullWidth required
-                  onChange={(e) => setClassroom({ ...classroom, description: e.target.value })}
+                <TextField id="outlined-basic" label="Descrição da aula" variant="outlined" type='text' fullWidth required defaultValue={lesson?.description}
+                  onChange={(e) => setLesson({ ...lesson, description: e.target.value })}
                 />
               </Box>
               <Box>
-                <TextField id="outlined-basic" label="Url aula" variant="outlined" type='url' fullWidth required
-                  onChange={(e) => setClassroom({ ...classroom, video: e.target.value })}
+                <TextField id="outlined-basic" label="embed do vídeo" variant="outlined" type='text' fullWidth required defaultValue={lesson?.video}
+                  onChange={(e) => setLesson({ ...lesson, video: e.target.value })}
                 />
               </Box>
               <Box>
-                <TextField id="outlined-basic" label="Número da aula" variant="outlined" type='number' fullWidth required
-                  onChange={(e) => setClassroom({ ...classroom, number: e.target.value })}
+                <TextField id="outlined-basic" label="Número da aula" variant="outlined" type='number' fullWidth required defaultValue={lesson?.number}
+                  onChange={(e) => setLesson({ ...lesson, number: e.target.value })}
                 />
               </Box>
               <Box>
                 <TextField id="outlined-basic" label="Tema da aula" variant="outlined" type='text' fullWidth required
-                  onChange={(e) => setClassroom({ ...classroom, theme: e.target.value })}
+                  defaultValue={lesson?.theme}
+                  onChange={(e) => setLesson({ ...lesson, theme: e.target.value })}
                 />
               </Box>
               <Box>
                 <TextField id="outlined-basic" label="Avatar (Imagem de capa)" variant="outlined" type='text' fullWidth
-                  onChange={(e) => setClassroom({ ...classroom, avatar: e.target.value })}
+                  defaultValue={lesson?.avatar}
+                  onChange={(e) => setLesson({ ...lesson, avatar: e.target.value })}
                 />
               </Box>
               <Box
@@ -382,28 +400,135 @@ const ClassroomAdmin = () => {
                 justifyContent='space-between'
                 alignItems='center'
               >
-                {/* <TextField id="outlined-basic" label="Imagens (Nome da imagem.webp" variant="outlined" type='text'
-                  onChange={(e) => setClassroom({ ...classroom, image: [...classroom?.image, e.target.value] })}
+                <Box
+                  display='flex'
+                  justifyContent='space-between'
+                  alignItems='center'
+                  flexWrap='wrap'
+                >
+                  <TextField id="explanation" label="Explicação" variant="outlined" type='text'
+                    helperText="ATENÇÃO: antes do texto inserir p** Para parágrafos, t** Para textos, h** Titulo pequeno, s** para subtitulos e b** para texto tipo botões. Ex. p**Hoje falamos ..., b**Hi"
+                    onKeyDown={(e) => e.key === 'Enter' ? handleInsertItem('explanation', 'explanation', e) : ''}
+                    sx={{ width: '80%' }}
+                  />
+                  <Button
+                    onClick={(e) => handleInsertItem('explanation', 'explanation', e)}
+                  >
+                    ADD
+                  </Button>
+                  <Box sx={{ width: '100%', overflowX: 'auto', padding: 2 }}>
+
+                    {
+                      lesson?.explanation?.map((r, i) => (
+                        createChip(r, 'explanation')
+                      ))
+                    }
+                  </Box>
+                </Box>
+              </Box>
+              <Box
+                display='flex'
+                justifyContent='space-between'
+                alignItems='center'
+                flexWrap='wrap'
+              >
+                <TextField id="vocabulary" label="Vocabulário" variant="outlined" type='text' onKeyDown={(e) => e.key === 'Enter' ? handleInsertItem('vocabulary', 'vocabulary', e) : ''}
+                  sx={{ width: '80%' }}
                 />
-                <Button variant='text' onClick={}>Add</Button>
-                {
-                  classroom?.image?.map((img, i) => (
-                    criateChip(img)
-                  ))
-                } 
+                <Button
+                  onClick={(e) => handleInsertItem('vocabulary', 'vocabulary', e)}
+                >
+                  ADD
+                </Button>
+                <Box sx={{ width: '100%', overflowX: 'auto', padding: 2 }}>
+
+                  {
+                    lesson?.vocabulary?.map((r, i) => (
+                      createChip(r, 'vocabulary')
+                    ))
+                  }
+                </Box>
+              </Box>
+              <Box
+                display='flex'
+                justifyContent='space-between'
+                alignItems='center'
+              >
+                <Box
+                  display='flex'
+                  justifyContent='space-between'
+                  alignItems='center'
+                  flexWrap='wrap'
+                >
+                  <TextField id="image" label="Imagens (Nome da imagem.webp" variant="outlined" type='text'
+                    onKeyDown={(e) => e.key === 'Enter' ? handleInsertItem('image', 'image', e) : ''}
+                    sx={{ width: '80%' }}
+                  />
+                  <Button
+                    onClick={(e) => handleInsertItem('image', 'image', e)}
+                  >
+                    ADD
+                  </Button>
+                  <Box sx={{ width: '100%', overflowX: 'auto', padding: 2 }}>
+
+                    {
+                      lesson?.image?.map((r, i) => (
+                        createChip(r, 'image')
+                      ))
+                    }
+                  </Box>
+                </Box>
+              </Box>
+              <Box
+                display='flex'
+                justifyContent='space-between'
+                alignItems='center'
+              >
+                <Box
+                  display='flex'
+                  justifyContent='space-between'
+                  alignItems='center'
+                  flexWrap='wrap'
+                >
+                  <TextField id="audio" label="audio (Nome do audio.mp3" variant="outlined" type='text' onKeyDown={(e) => e.key === 'Enter' ? handleInsertItem('audio', 'audio', e) : ''}
+                    sx={{ width: '80%' }}
+                  />
+                  <Button
+                    onClick={(e) => handleInsertItem('audio', 'audio', e)}
+                  >
+                    ADD
+                  </Button>
+                  <Box sx={{ width: '100%', overflowX: 'auto', padding: 2 }}>
+
+                    {
+                      lesson?.audio?.map((r, i) => (
+                        createChip(r, 'audio')
+                      ))
+                    }
+                  </Box>
+                </Box>
+              </Box>
+              <Box
+                display='flex'
+                justifyContent='space-between'
+                alignItems='center'
+              >
+                <Switch
+                  checked={lesson?.status ? true : false}
+                  onChange={(e) => setLesson({ ...lesson, status: e.target.checked })}
+                />
+                <Typography>{lesson?.status ? 'Visível' : 'Oculto'}</Typography>
               </Box>
 
-
-            </form>
-          </Box>
-          <Box textAlign='center' marginY={4}>
-            <Button variant='text' color='error' onClick={handleClose}>Cancelar</Button>
-            <Button variant='contained' onClick={handleCreateClasrrom}>Cadastrar</Button>
-          </Box>
+            </Box>
+            <Box textAlign='center' marginY={4}>
+              <Button variant='text' color='error' type='reset' onClick={handleClose}>Cancelar</Button>
+              <Button variant='contained' type='submit'>{lesson?._id ? 'Alterar' : 'Cadastrar'}</Button>
+            </Box>
+          </form>
         </Box>
-      </Modal>
-       */}
-    </Box>
+      </Modal >
+    </Box >
   )
 }
 
