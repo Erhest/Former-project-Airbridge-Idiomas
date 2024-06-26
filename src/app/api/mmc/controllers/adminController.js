@@ -9,6 +9,8 @@ const bcrypt = require("bcryptjs")
 const jwt = require('jsonwebtoken');
 const authConfig = require('../../db/config.json')
 const middlewares = require('../middlewares/auth')
+const mongoose = require('mongoose');
+
 
 module.exports = function async() {
   router.get('/', async (req, res) => {
@@ -56,51 +58,128 @@ module.exports = function async() {
   // AULA
   router.post('/create-classroom', async (req, res) => {
     try {
-      const body = req.body
-      const newClassroom = new Classroom({
-        ...body
-      });
-      console.log(newClassroom)
-      const classroom = await newClassroom.save();
-      return res.status(200).json(classroom);
-
+      const body = req.body;
+      if (body._id) {
+        const cl = { ...body }; // Copy the body to avoid modifying the original
+        delete cl._id; // Remove _id from the copy 
+        try {
+          const classroom = await Classroom.findByIdAndUpdate(body._id, { ...cl });
+          if (!classroom) {
+            return res.status(404).json({ error: 'Classroom not found' });
+          }
+          return res.status(200).json(classroom);
+        } catch (updateError) {
+          console.error("Error updating exercise:", updateError);
+          return res.status(500).json({ error: "Error updating exercise" });
+        }
+      } else {
+        const newClassroom = new Classroom({
+          ...body
+        });
+        const classroom = await newClassroom.save();
+        return res.status(200).json(classroom);
+      }
     } catch (error) {
-      console.log(error)
+      console.error(error);
       return res.status(500).json({ error: error });
     }
   });
 
+  router.get('/list-classroom', async (req, res) => {
+    try {
+      const classroom = await Classroom.aggregate([
+        {
+          $lookup: {
+            from: 'courses',
+            localField: 'course',
+            foreignField: '_id',
+            as: 'courseDetails'
+          }
+        },
+        { $unwind: '$courseDetails' },
+        {
+          $group: {
+            _id: {
+              courseId: '$courseDetails._id',
+              courseName: '$courseDetails.name',
+              moduleName: '$module'
+            },
+            classrooms: { $push: '$$ROOT' }
+          }
+        },
+        {
+          $group: {
+            _id: { courseId: '$_id.courseId', courseName: '$_id.courseName' },
+            modules: {
+              $push: {
+                moduleName: '$_id.moduleName',
+                classrooms: '$classrooms'
+              }
+            }
+          }
+        },
+        {
+          $project: {
+            _id: 0,
+            courseId: '$_id.courseId',
+            courseName: '$_id.courseName',
+            modules: 1
+          }
+        }
+      ]);
+      return res.status(200).json(classroom);
+    } catch (error) {
+      console.log(error)
+      return res.status(500).json({ error: error });
+    }
+
+  });
+
+  router.delete('/classroom/:id', async (req, res) => {
+    try {
+      const id = req.params.id
+      await Classroom.findByIdAndDelete(id)
+      return res.status(200).json({});
+    } catch (error) {
+      console.log(error)
+      return res.status(500).json({ error: error });
+    }
+
+  });
+
+
   // EXERCICIO
   router.post('/create-exercise', async (req, res) => {
     try {
-      const body = req.body
-      if(body._id){
-        ex = body
-        delete ex._id
-        const exercise = await Exercise.findByIdAndUpdate(body._id, ex)
-        return res.status(200).json(exercise);
-      }else{
+      const body = req.body;
+      if (body._id) {
+        const ex = { ...body }; // Copy the body to avoid modifying the original
+        delete ex._id; // Remove _id from the copy 
+        try {
+          const exercise = await Exercise.findByIdAndUpdate(body._id, { ...ex });
+          if (!exercise) {
+            return res.status(404).json({ error: 'Exercise not found' });
+          }
+          return res.status(200).json(exercise);
+        } catch (updateError) {
+          console.error("Error updating exercise:", updateError);
+          return res.status(500).json({ error: "Error updating exercise" });
+        }
+      } else {
         const newExercise = new Exercise({
           ...body
         });
-        console.log(newExercise)
         const exercise = await newExercise.save();
         return res.status(200).json(exercise);
       }
-
     } catch (error) {
-      console.log(error)
+      console.error(error);
       return res.status(500).json({ error: error });
     }
   });
 
   router.get('/list-exercises', async (req, res) => {
     try {
-      // const result = await Exercise.updateMany(
-      //   { theme: null },
-      //   { $set: { theme: "Greetings & Farewell"} }
-      // );
-      // return 
       const exercises = await Exercise.aggregate([
         {
           $lookup: {
@@ -160,16 +239,29 @@ module.exports = function async() {
           }
         }
       ]);
-      console.log(exercises)
-
       return res.status(200).json(exercises);
-
     } catch (error) {
       console.log(error)
-      res.status(500).json({ error: error });
+      return res.status(500).json({ error: error });
     }
 
   });
+
+  router.delete('/exercise/:id', async (req, res) => {
+    try {
+      const id = req.params.id
+      await Exercise.findByIdAndDelete(id)
+      return res.status(200).json({});
+    } catch (error) {
+      console.log(error)
+      return res.status(500).json({ error: error });
+    }
+
+  });
+
+
+
+
 
   router.post('/register', async (req, res) => {
     try {

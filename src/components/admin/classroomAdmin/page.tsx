@@ -1,13 +1,16 @@
-import { Box, Button, Chip, FormControl, InputLabel, MenuItem, Modal, Select, TextField, Typography } from '@mui/material'
-import React, { useEffect, useState } from 'react'
+import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Chip, FormControl, InputLabel, MenuItem, Modal, Select, TextField, Tooltip, Typography } from '@mui/material'
+import React, { useEffect, useMemo, useState } from 'react'
 import axiosInstance from '../../../../axios'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 const style = {
   position: 'absolute' as 'absolute',
   top: '50%',
   left: '50%',
   transform: 'translate(-50%, -50%)',
-  width: 500,
+  width: '80%',
+  height: "80%",
+  overflowY: 'auto',
   bgcolor: 'background.paper',
   border: '2px solid #000',
   boxShadow: 24,
@@ -17,30 +20,78 @@ const style = {
 const ClassroomAdmin = () => {
   const [loading, setLoading] = useState<Boolean>(true)
   const [courses, setCourses] = useState<Array>([])
-  const [classroom, setClassroom] = useState<Object>({})
+  const [classroom, setClassroom] = useState<Array>([])
   const [open, setOpen] = useState(false);
+  const [courseID, setCourseID] = useState(null)
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
+  const [txtSearch, setTxtSearch] = useState('')
+
+  const listClassroomCourse = classroom?.filter((item) => item.courseId == courseID)[0]
+
+  console.log(listClassroomCourse)
+
+  const filterList = useMemo(() => {
+    const id = listClassroomCourse?.courseId;
+    const txtTrimmed = txtSearch.trim().toLowerCase();
+
+    const filteredModules = listClassroomCourse?.modules.map((module) => {
+      const filteredExercises = module?.classrooms.filter((cl) => {
+        return (
+          (cl?.title && cl.title.toLowerCase().includes(txtTrimmed)) ||
+          (cl?.description && cl.description.toLowerCase().includes(txtTrimmed)) ||
+          (cl?.theme && cl.theme.toLowerCase().includes(txtTrimmed)) ||
+          (cl?.explanation && cl.explanation.some((res) => res.toLowerCase().includes(txtTrimmed))) ||
+          (cl?.vocabulary && cl.vocabulary.some((opt) => opt.toLowerCase().includes(txtTrimmed)))
+        );
+      });
+
+      return {
+        ...module,
+        classrooms: filteredExercises
+      };
+    });
+
+    return { courseId: id, modules: filteredModules };
+  }, [listClassroomCourse, txtSearch]);
 
 
   useEffect(() => {
     httpRequestCourse()
-
-    return () => {
-
-    }
   }, [])
 
-  const handleDelete = () => {
-    console.log('text')
+  const handleDelete = (name: string, array: string) => {
+    if (questions[array] && Array.isArray(questions[array])) {
+      const arr = questions[array].filter((item: string) => item !== name);
+      setQuestions({ ...questions, [array]: arr });
+    } else {
+      console.error(`Array ${array} not found in questions or is not an array`);
+    }
+  }
+
+  const handleInsertItem = (element: String, array: String) => {
+    const ele = document.getElementById(element)
+    if (ele.value.trim()) { // Verifica se o elemento foi encontrado
+      setQuestions(prevQuestions => {
+        const updatedArray = prevQuestions[array] ? [...prevQuestions[array], ele.value] : [ele.value];
+        return {
+          ...prevQuestions,
+          [array]: updatedArray
+        }
+      })
+      ele.value = ''; // Limpa o valor do input
+    } else {
+      console.error(`Element with id ${element} not found`);
+    }
   }
 
   const httpRequestCourse = async () => {
     try {
       setLoading(true)
-      const response = await axiosInstance.get(`/course`)
+      const response = await axiosInstance.get(`/admin/list-classroom`)
       console.log(response.data)
-      setCourses(response.data)
+      setCourseID(response.data[0].courseId)
+      setClassroom(response.data)
       setLoading(false)
     } catch (error) {
       setLoading(false)
@@ -76,14 +127,177 @@ const ClassroomAdmin = () => {
     }
   }
 
+  const handleUpdateToggleClassroom = async (classroom: Object, value: String) => {
+    const body = {
+      ...classroom, [value]: !classroom[value]
+    }
+    try {
+      await axiosInstance.post(`/admin/create-classroom`, body)
+      httpRequestCourse()
+    } catch (error) {
+      console.log(error)
+      alert('Error, tente novemente!\n' + error.message)
+    }
+  }
+
+  const handleDeleteClassrom = async (id: String) => {
+    try {
+      const response = await axiosInstance.delete(`/admin/classroom/${id}`)
+      httpRequestCourse()
+    } catch (error) {
+      console.log(error)
+      alert('Error, tente novemente!\n' + error.message)
+    }
+  }
+
+  const handleUpdateClassroom = (item: Object) => {
+    setClassroom(item)
+    handleOpen()
+  }
+
   if (loading)
     return <Typography>Loading. . .</Typography>
 
-  console.log(courses)
+  console.log(filterList)
   return (
     <Box>
-      <Button>Inserir aula do curso</Button>
-      <Button onClick={handleOpen}>Open modal</Button>
+      <Button onClick={handleOpen} variant='contained'>Inserir aula</Button>
+
+      <Box sx={{
+        my: 2
+      }}>
+        <FormControl fullWidth>
+          <InputLabel id="demo-simple-select-label">Curso</InputLabel>
+          <Select
+            required
+            labelId="demo-simple-select-label"
+            id="demo-simple-select"
+            label="Age"
+            defaultChecked={classroom[0]?.courseId}
+            defaultValue={classroom[0]?.courseId}
+            onChange={(e) => setCourseID(e.target.value)}
+            sx={{ bgcolor: 'white' }}
+          >
+            {
+              classroom.map((c, i) => (
+                <MenuItem value={c.courseId} key={i}>{c.courseName}</MenuItem>
+              ))
+            }
+          </Select>
+        </FormControl>
+      </Box>
+
+      <Box
+
+      >
+        {filterList?.modules?.map((c, i) => (
+          <Accordion key={i}  >
+
+            <AccordionSummary
+              expandIcon={<ExpandMoreIcon />}
+              aria-controls="panel1-content"
+              id="panel1-header"
+            >
+              <Box
+                sx={{
+                  width: '100%',
+                  display: 'flex', justifyContent: 'space-between', px: 2
+                }}
+              >
+                <Typography fontWeight='bold'>{c.moduleName}</Typography>
+                <Typography fontWeight='bold'>Aulas: {c?.classrooms?.length}</Typography>
+              </Box>
+            </AccordionSummary>
+            <AccordionDetails
+              sx={{
+                maxHeight: '60vh',
+                overflowY: 'auto'
+              }}
+            >
+              <TextField
+                label="Pesquisar"
+                onChange={(e) => setTxtSearch(e.target.value)}
+                fullWidth />
+              {
+                c?.classrooms?.map((cl, j) => (
+                  <Box
+                    display='flex'
+                    justifyContent='space-between'
+                    alignItems='center'
+                    flexWrap='wrap'
+                    border='1px solid'
+                    borderRadius='1em'
+                    padding={2}
+                    marginY={2}
+                    gap={2}
+                    fontSize='0.5em'
+                  >
+                    <Box>
+                      <Box component='fieldset' sx={{ p: 1, borderRadius: 1 }}>
+                        <Box component='legend' sx={{ px: 1 }}>Título</Box>
+                        <Typography variant='subtitle1'>{cl.number} - {cl.title}</Typography>
+                      </Box>
+
+                      <Box component='fieldset' sx={{ p: 1, borderRadius: 1 }}>
+                        <Box component='legend' sx={{ px: 1 }}>Descrição</Box>
+                        <Typography variant='subtitle1'>{cl.description} - {cl.title}</Typography>
+                      </Box>
+
+                      <Box component='fieldset' sx={{ p: 1, borderRadius: 1 }}>
+                        <Box component='legend' sx={{ px: 1 }}>Vocabulário</Box>
+                        {cl.vocabulary.map((r, k) => (
+                          <Button key={k} variant='contained' sx={{ mx: 1 }}>{r}</Button>
+                        ))}
+                      </Box>
+
+                      <Box component='fieldset' sx={{ p: 1, borderRadius: 1 }}>
+                        <Box component='legend' sx={{ px: 1 }}>Explicação</Box>
+                        {cl.explanation.map((r, k) => (
+                          <Button key={k} variant='outlined' sx={{ mx: 1 }}>{r}</Button>
+                        ))}
+                      </Box>
+
+                      <Box component='fieldset' sx={{ p: 1, borderRadius: 1 }}>
+                        <Box component='legend' sx={{ px: 1 }}>Tema</Box>
+                        <Typography>{cl?.theme}</Typography>
+                      </Box>
+                    </Box>
+
+                    <Box
+                      sx={{
+                        height: '100%',
+                        display: 'flex', justifyContent: 'space-between', alignItems: 'center'
+                      }}
+                    >
+                      <img src={cl.avatar} alt={cl?.avatar}  width={100} height={100}/>
+                      <Box>
+                        <Box
+                          sx={{
+                            display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: 2
+                          }}
+                        >
+                          <Tooltip title={cl?.status ? 'Click para Ocultar a aula' : 'Click para tornar aula visível'}>
+                            <Button variant={cl?.status ? 'contained' : 'text'} color={cl?.status ? 'success' : 'error'} onClick={() => handleUpdateToggleClassroom(cl, 'status')}>{cl?.status ? 'Visível' : 'Oculto'}</Button>
+                          </Tooltip>
+                          <Tooltip title='Alterar exercício'>
+                            <Button variant='contained' onClick={() => handleUpdateClassroom(cl)}>Atualizar exercício</Button>
+                          </Tooltip>
+                          <Tooltip title='Deletar exercício'>
+                            <Button variant='text' color='error' onClick={() => handleDeleteClassrom(cl._id)}>Deletar exercício</Button>
+                          </Tooltip>
+                        </Box>
+
+                      </Box>
+                    </Box>
+                  </Box>
+                ))
+              }
+            </AccordionDetails>
+          </Accordion>
+        ))}
+
+      </Box>
+      {/* 
       <Modal
         open={open}
         onClose={handleClose}
@@ -102,13 +316,13 @@ const ClassroomAdmin = () => {
                   required
                   labelId="demo-simple-select-label"
                   id="demo-simple-select"
-                  value={courses[0]._id}
+                  value={classroom[0].courseId}
                   label="Age"
                   onChange={(e) => setClassroom({ ...classroom, course: e.target.value })}
                 >
                   {
                     courses.map((c, i) => (
-                      <MenuItem value={c._id} key={i}>{c.name}</MenuItem>
+                      <MenuItem value={c.courseId} key={i}>{c.courseName}</MenuItem>
                     ))
                   }
                 </Select>
@@ -120,7 +334,7 @@ const ClassroomAdmin = () => {
                   required
                   labelId="demo-simple-select-label"
                   id="demo-simple-select"
-                  value={courses[0].modules[0].code}
+                  value={classroom[0].modules[0].code}
                   label="module"
                   onChange={(e) => setClassroom({ ...classroom, module: e.target.value })}
                 >
@@ -176,7 +390,7 @@ const ClassroomAdmin = () => {
                   classroom?.image?.map((img, i) => (
                     criateChip(img)
                   ))
-                } */}
+                } 
               </Box>
 
 
@@ -188,6 +402,7 @@ const ClassroomAdmin = () => {
           </Box>
         </Box>
       </Modal>
+       */}
     </Box>
   )
 }

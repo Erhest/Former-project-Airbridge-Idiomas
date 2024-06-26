@@ -2,7 +2,6 @@ import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Chip, FormC
 import React, { useEffect, useMemo, useState } from 'react'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import axiosInstance from '../../../../axios'
-import { Height } from '@mui/icons-material';
 
 const style = {
   position: 'absolute' as 'absolute',
@@ -36,7 +35,7 @@ const ExerciseAdmin = () => {
   const filterList = useMemo(() => {
     const id = listExerciseCourse?.course;
     const txtTrimmed = txtSearch.trim().toLowerCase();
-  
+
     const filteredModules = listExerciseCourse?.modules.map((module) => {
       const filteredExercises = module?.exercises.filter((ex) => {
         return (
@@ -47,13 +46,13 @@ const ExerciseAdmin = () => {
           (ex?.optionsButton && ex.optionsButton.some((opt) => opt.toLowerCase().includes(txtTrimmed)))
         );
       });
-  
+
       return {
         ...module,
         exercises: filteredExercises
       };
     });
-  
+
     return { course: id, modules: filteredModules };
   }, [listExerciseCourse, txtSearch]);
 
@@ -101,7 +100,6 @@ const ExerciseAdmin = () => {
     try {
       setLoading(true)
       const response = await axiosInstance.get(`/admin/list-exercises`)
-      console.log(response)
       setExercises(response.data)
       setLoading(false)
     } catch (error) {
@@ -114,7 +112,6 @@ const ExerciseAdmin = () => {
     try {
       setLoading(true)
       const response = await axiosInstance.get(`/course`)
-      console.log(response.data)
       setCourseID(response.data[0]?._id)
       setCourses(response.data)
       setLoading(false)
@@ -166,10 +163,8 @@ const ExerciseAdmin = () => {
       if (!confirm("O exercício realmente ficara oculto?\nEither OK or Cancel."))
         return
 
-    console.log(questions)
     try {
       const response = await axiosInstance.post(`/admin/create-exercise`, body)
-      console.log(response.data)
       handleClose()
     } catch (error) {
       console.log(error)
@@ -177,8 +172,30 @@ const ExerciseAdmin = () => {
     }
   }
 
+  const handleUpdateToggleExercise = async (question: Object, value: String) => {
+    const body = {
+      ...question, [value]: !question[value]
+    }
+    try {
+      await axiosInstance.post(`/admin/create-exercise`, body)
+      httpRequest()
+    } catch (error) {
+      console.log(error)
+      alert('Error, tente novemente!\n' + error.message)
+    }
+  }
+
+  const handleDeleteExercise = async (id: String) => {
+    try {
+      const response = await axiosInstance.delete(`/admin/exercise/${id}`)
+      httpRequest()
+    } catch (error) {
+      console.log(error)
+      alert('Error, tente novemente!\n' + error.message)
+    }
+  }
+
   const handleUpdateExercise = (item: Object) => {
-    console.log(item)
     setQuestions(item)
     handleOpen()
   }
@@ -296,16 +313,17 @@ const ExerciseAdmin = () => {
                           }}
                         >
                           <Tooltip title={ex?.test ? 'Click para alterar apenas para exercício' : 'Click para alterar para prova/exercicio'}>
-                            <Button variant='outlined' color={ex?.test ? 'success' : 'error'}>{ex?.test ? 'Exercício/Prova' : 'Exercício'}</Button>
+                            <Button variant='outlined' color={ex?.test ? 'success' : 'error'}
+                              onClick={() => handleUpdateToggleExercise(ex, 'test')}>{ex?.test ? 'Exercício/Prova' : 'Exercício'}</Button>
                           </Tooltip>
                           <Tooltip title={ex?.status ? 'Click para Ocultar o exercício' : 'Click para tornar exercício visível'}>
-                            <Button variant={ex?.status ? 'contained' : 'text'} color={ex?.status ? 'success' : 'error'}>{ex?.status ? 'Visível' : 'Oculto'}</Button>
+                            <Button variant={ex?.status ? 'contained' : 'text'} color={ex?.status ? 'success' : 'error'} onClick={() => handleUpdateToggleExercise(ex, 'status')}>{ex?.status ? 'Visível' : 'Oculto'}</Button>
                           </Tooltip>
                           <Tooltip title='Alterar exercício'>
                             <Button variant='contained' onClick={() => handleUpdateExercise(ex)}>Atualizar exercício</Button>
                           </Tooltip>
                           <Tooltip title='Deletar exercício'>
-                            <Button variant='text' color='error'>Deletar exercício</Button>
+                            <Button variant='text' color='error' onClick={() => handleDeleteExercise(ex._id)}>Deletar exercício</Button>
                           </Tooltip>
                         </Box>
 
