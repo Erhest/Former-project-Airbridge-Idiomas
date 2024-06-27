@@ -25,16 +25,18 @@ const ClassroomAdmin = () => {
   const [lesson, setLesson] = useState<Object>({})
   const [open, setOpen] = useState(false);
   const [courseID, setCourseID] = useState(null)
-  const handleOpen = () => {
-    setOpen(true)
+  const handleOpen = () => setOpen(true)
+  
+  const handleClose = () => {
+    setOpen(false)
     setLesson({})
+    document.querySelector('form').reset()
   };
-  const handleClose = () => setOpen(false);
+
   const [txtSearch, setTxtSearch] = useState('')
 
   const listClassroomCourse = classroom?.filter((item) => item.courseId == courseID)[0]
 
-  console.log(lesson)
 
   const filterList = useMemo(() => {
     const id = listClassroomCourse?.courseId;
@@ -63,6 +65,7 @@ const ClassroomAdmin = () => {
 
 
   useEffect(() => {
+    httpRequestClassroom()
     httpRequestCourse()
   }, [])
 
@@ -95,8 +98,20 @@ const ClassroomAdmin = () => {
   const httpRequestCourse = async () => {
     try {
       setLoading(true)
+      const response = await axiosInstance.get(`/course`)
+      setCourseID(response.data[0]?._id)
+      setCourses(response.data)
+      setLoading(false)
+    } catch (error) {
+      setLoading(false)
+      console.log(error)
+    }
+  }
+
+  const httpRequestClassroom = async () => {
+    try {
+      setLoading(true)
       const response = await axiosInstance.get(`/admin/list-classroom`)
-      setCourseID(response.data[0].courseId)
       setClassroom(response.data)
       setLoading(false)
     } catch (error) {
@@ -117,10 +132,8 @@ const ClassroomAdmin = () => {
     const body = {
       ...lesson, number: parseInt(lesson.number)
     }
-    console.log(body)
     try {
       const response = await axiosInstance.post(`/admin/create-classroom`, body)
-      console.log(response.data)
       handleClose()
     } catch (error) {
       console.log(error)
@@ -130,11 +143,11 @@ const ClassroomAdmin = () => {
 
   const handleUpdateToggleClassroom = async (classroom: Object, value: String) => {
     const body = {
-      ...lesson, [value]: !classroom[value]
+      ...classroom, [value]: !classroom[value]
     }
     try {
       await axiosInstance.post(`/admin/create-classroom`, body)
-      httpRequestCourse()
+      httpRequestClassroom()
     } catch (error) {
       console.log(error)
       alert('Error, tente novemente!\n' + error.message)
@@ -144,7 +157,7 @@ const ClassroomAdmin = () => {
   const handleDeleteClassrom = async (id: String) => {
     try {
       const response = await axiosInstance.delete(`/admin/classroom/${id}`)
-      httpRequestCourse()
+      httpRequestClassroom()
     } catch (error) {
       console.log(error)
       alert('Error, tente novemente!\n' + error.message)
@@ -152,7 +165,6 @@ const ClassroomAdmin = () => {
   }
 
   const handleUpdateClassroom = (item: Object) => {
-    console.log(item)
     setLesson(item)
     handleOpen()
   }
@@ -160,7 +172,6 @@ const ClassroomAdmin = () => {
   if (loading)
     return <Typography>Loading. . .</Typography>
 
-  console.log(filterList)
   return (
     <Box>
       <Button onClick={handleOpen} variant='contained'>Inserir aula</Button>
@@ -175,14 +186,14 @@ const ClassroomAdmin = () => {
             labelId="demo-simple-select-label"
             id="demo-simple-select"
             label="Age"
-            defaultChecked={classroom[0]?.courseId}
-            defaultValue={classroom[0]?.courseId}
+            defaultChecked={courses[0]?._id}
+            defaultValue={courses[0]?._id}
             onChange={(e) => setCourseID(e.target.value)}
             sx={{ bgcolor: 'white' }}
           >
             {
-              classroom.map((c, i) => (
-                <MenuItem value={c.courseId} key={i}>{c.courseName}</MenuItem>
+              courses.map((c, i) => (
+                <MenuItem value={c._id} key={i}>{c.name}</MenuItem>
               ))
             }
           </Select>
@@ -322,18 +333,18 @@ const ClassroomAdmin = () => {
                   required
                   labelId="demo-simple-select-label"
                   id="demo-simple-select"
-                  defaultValue={lesson?.module}
-                  defaultChecked={lesson?.module}
+                  defaultValue={lesson?.course}
+                  defaultChecked={lesson?.course}
                   label="Curso"
                   inputProps={{
-                    name: 'module',
+                    name: 'course',
                     id: 'uncontrolled-native',
                   }}
                   onChange={(e) => setLesson({ ...lesson, course: e.target.value })}
                 >
                   {
-                    classroom.map((c, i) => (
-                      <MenuItem value={c.courseId} key={i}>{c.courseName}</MenuItem>
+                    courses.map((c, i) => (
+                      <MenuItem value={c._id} key={i} >{c.name}</MenuItem>
                     ))
                   }
                 </Select>
@@ -354,11 +365,13 @@ const ClassroomAdmin = () => {
                   }}
                   onChange={(e) => setLesson({ ...lesson, module: e.target.value })}
                 >
-                  {
-                    classroom[0].modules.map((c, i) => (
-                      <MenuItem value={c.moduleName} key={i}>{c.moduleName}</MenuItem>
-                    ))
-                  }
+                    {
+                      courses.map(c => (
+                        c.modules.map((m, i) => (
+                          <MenuItem value={m.code} key={i}>{m.name}</MenuItem>
+                        ))
+                      ))
+                    }
                 </Select>
               </FormControl>
 
@@ -514,7 +527,7 @@ const ClassroomAdmin = () => {
                 alignItems='center'
               >
                 <Switch
-                  checked={lesson?.status ? true : false}
+                  checked={lesson?.status}
                   onChange={(e) => setLesson({ ...lesson, status: e.target.checked })}
                 />
                 <Typography>{lesson?.status ? 'Visível' : 'Oculto'}</Typography>

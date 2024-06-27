@@ -401,13 +401,13 @@ const ExerciseAdmin = () => {
                   }}
                   onChange={(e) => setQuestions({ ...questions, module: e.target.value })}
                 >
-                  {
-                    courses.map(c => (
-                      c.modules.map((m, i) => (
-                        <MenuItem value={m.code} key={i} defaultChecked={m.code == questions?.module}>{m.name}</MenuItem>
+                    {
+                      courses.map(c => (
+                        c.modules.map((m, i) => (
+                          <MenuItem value={m.code} key={i} defaultChecked={m.code == questions?.module}>{m.name}</MenuItem>
+                        ))
                       ))
-                    ))
-                  }
+                    }
                 </Select>
               </FormControl>
               <FormControl fullWidth>
