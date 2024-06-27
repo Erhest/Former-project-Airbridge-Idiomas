@@ -18,7 +18,7 @@ const style = {
 };
 
 const ExerciseAdmin = () => {
-  const [themes, setThemes] = useState<Array>(['Greetings & Farewell', 'Personal Information', 'Treatment Pronouns', 'Hints on Politeness', 'Verb to be and Personal Pronouns', 'The Alphabet & Spelling', 'Numbers', 'MATH OPERATIONS / CHARACTERS', 'Countries and Nationality', 'Indefinite / Definite Articles', 'Regular and irregular plural forms', 'Demonstrative Pronouns', 'Present Simple', 'Imperatives', 'Colors', 'Professions', 'Animals', 'Subjects', 'Likes / Dislikes', 'Physical Description', 'Personality / Adjectives', 'Good x bad', 'Family', 'Possessive case', 'Possessive Adjectives', 'Giving directions', 'Prepositions of place', 'Prepositions of location', 'Prepositions of time', 'date','Simple Past'])
+  const [themes, setThemes] = useState<Array>(['Greetings & Farewell', 'Personal Information', 'Treatment Pronouns', 'Hints on Politeness', 'Verb to be and Personal Pronouns', 'The Alphabet & Spelling', 'Numbers', 'MATH OPERATIONS / CHARACTERS', 'Countries and Nationality', 'Indefinite / Definite Articles', 'Regular and irregular plural forms', 'Demonstrative Pronouns', 'Present Simple', 'Imperatives', 'Colors', 'Professions', 'Animals', 'Subjects', 'Likes / Dislikes', 'Physical Description', 'Personality / Adjectives', 'Good x bad', 'Family', 'Possessive case', 'Possessive Adjectives', 'Giving directions', 'Prepositions of place', 'Prepositions of location', 'Prepositions of time', 'date','Simple Past','Reflexive Pronouns','Question Words + Simple Past'])
   const [loading, setLoading] = useState<Boolean>(true)
   const [courses, setCourses] = useState<Array>([])
   const [classroom, setClassroom] = useState<Object>({})
