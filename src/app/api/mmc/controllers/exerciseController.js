@@ -72,9 +72,31 @@ module.exports = function async() {
 
     } catch (error) {
       console.log(error)
-      res.status(500).json({ error: error });
+      return res.status(500).json({ error: error });
     }
 
+  });
+
+  
+  router.post('/do-exercise', async (req, res) => {
+    try {
+      const body = req.body
+      // delete fill['limit']
+      let filter = {...body}
+      filter['course'] = new mongoose.Types.ObjectId(filter['course'])
+      delete filter['limit']
+
+      const exercises = await Exercise.aggregate([
+        { $match: filter },      // Filtra documentos com status == true
+        { $sample: { size: body.limit } }          // Seleciona 10 documentos aleatórios
+      ]);
+      console.log(exercises)
+      return res.status(200).json(exercises);
+
+    } catch (error) {
+      console.log(error)
+      return res.status(500).json({ error: error });
+    }
   });
 
 
