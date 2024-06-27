@@ -92,7 +92,7 @@ module.exports = function async() {
 
     } catch (error) {
       console.log(error)
-      res.status(500).json({ error: error });
+      return res.status(500).json({ error: error });
     }
 
   });
@@ -109,7 +109,7 @@ module.exports = function async() {
 
     } catch (error) {
       console.log(error)
-      res.status(500).json({ error: error });
+      return res.status(500).json({ error: error });
     }
 
   });
