@@ -22,7 +22,7 @@ const Course = () => {
     }
 
     const handleClick = (module) => {
-        setLevel(module)
+        setLevel(modules[module])
     }
 
     const httpRequest = async () => {
@@ -34,7 +34,7 @@ const Course = () => {
                 throw new Error(`Failed to fetch last level. Status: ${response.status}`)
             }
             console.log(response.data)
-            setCourse(...response.data?.course)
+            setCourse(response.data?.course)
             setModules(response.data?.modules)
         } catch (error) {
             console.error("Failed to fetch last level:", error)
@@ -43,8 +43,7 @@ const Course = () => {
             setLoading(false)
         }
     }
-
-    
+ 
     const getVideoCount = (name) => {
         const mod = modules.filter((mod) => mod.modulo == name)[0]
         if (!mod)
@@ -77,7 +76,7 @@ const Course = () => {
             </Box>
         )
     }
-
+    
     return (
         <Box
             sx={{
@@ -101,12 +100,12 @@ const Course = () => {
             </Typography>
             <Grid container spacing={2} sx={{ marginTop: '24px' }}>
                 {
-                    course?.modules?.length > 0 &&
-                    course?.modules?.map((module, index) => (
-                        getVideoCount(module.code) > 0 &&
+                    modules?.length > 0 &&
+                    modules?.map((module, index) => (
+                        module?.classrooms.length > 0 &&
                             <Grid item xs={12} sm={6} md={4} key={index}>
                                 <Button
-                                    onClick={() => handleClick(getModuleClassroom(module.code))}
+                                    onClick={() => handleClick(index)}
                                     variant="outlined"
                                     color={index < 3 ? "secondary" : index < 6 ? "primary": "success"}
                                     fullWidth
@@ -121,8 +120,8 @@ const Course = () => {
                                     <Avatar sx={{ bgcolor: index < 3 ? "secondary.main" : index < 6 ? "primary.main": "success.main", mb: 1 }}>
                                         <PlayArrowIcon />
                                     </Avatar>
-                                    <Typography variant="h6">{module.name}</Typography>
-                                    <Typography variant="body2">{getVideoCount(module.code)} aulas</Typography>
+                                    <Typography variant="h6">{module?.module}</Typography>
+                                    <Typography variant="body2">{module?.classrooms.length} aulas</Typography>
                                 </Button>   
                             </Grid>
                     ))

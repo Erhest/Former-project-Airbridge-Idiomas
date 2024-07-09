@@ -36,7 +36,10 @@ module.exports = function async() {
       const id = req.params.id
       const aggregationPipeline = [
         {
-          $match: { course: new mongoose.Types.ObjectId(id), status: true }
+          $match: {
+            course: new mongoose.Types.ObjectId(id),
+            status: true
+          }
         },
         {
           $lookup: {
@@ -52,43 +55,56 @@ module.exports = function async() {
         {
           $group: {
             _id: '$module',
-            classrooms: { $push: '$$ROOT' }
-          }
-        },
-        {
-          $project: {
-            module: '$_id',
-            classrooms: 1,
-            _id: 0
+            classrooms: {
+              $push: {
+                _id: '$_id',
+                video: '$video',
+                image: '$image',
+                audio: '$audio',
+                module: '$module',
+                explanation: '$explanation',
+                vocabulary: '$vocabulary',
+                avatar: '$avatar',
+                title: '$title',
+                description: '$description',
+                theme: '$theme',
+                number: '$number',
+                status: '$status'
+              }
+            },
+            course: { $first: '$courseDetails' }
           }
         },
         {
           $group: {
-            _id: '$classrooms.courseDetails._id',
-            course: { $first: '$classrooms.courseDetails' },
-            modules: { $push: { modulo: '$module', classrooms: '$classrooms' } }
+            _id: '$course._id',
+            course: { $first: '$course' },
+            modules: {
+              $push: {
+                module: '$_id',
+                classrooms: '$classrooms'
+              }
+            }
           }
         },
         {
           $project: {
             _id: 0,
             course: {
-              _id: { $arrayElemAt: ['$course._id', 0] },
-              name: { $arrayElemAt: ['$course.name', 0] },
-              description: { $arrayElemAt: ['$course.description', 0] },
-              modules: { $arrayElemAt: ['$course.modules', 0] },
-              avatar: { $arrayElemAt: ['$course.avatar', 0] },
-              workload: { $arrayElemAt: ['$course.workload', 0] },
+              _id: '$course._id',
+              name: '$course.name',
+              description: '$course.description',
+              avatar: '$course.avatar',
+              workload: '$course.workload'
             },
             modules: 1
           }
-        }
+        }  
       ];
 
       const response = await Classroom.aggregate(aggregationPipeline).exec();
-      console.log(response)
-
-      return res.status(200).json(...response);
+      // console.log(response[0])
+      return res.status(200).json(response[0]); // Código de status HTTP deve ser um número.
 
     } catch (error) {
       console.log(error)

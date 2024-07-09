@@ -20,7 +20,7 @@ const Classroom: React.FC<ClassroomProps> = ({ classroom, goBack }) => {
     const [selectedVideo, setSelectedVideo] = useState<number | null>(null)
 
     useEffect(() => {
-        httpRequest()
+        // httpRequest()
     }, [])
 
     const httpRequest = async () => {
@@ -36,10 +36,10 @@ const Classroom: React.FC<ClassroomProps> = ({ classroom, goBack }) => {
     const handleClassSelect = (index: number) => {
         // setSelectedVideo(index)
         console.log(classroom, lastLevel, index)
-        return route.push(`/classroom?course=en&level=${classroom.modulo}&classs=${index}`)
+        return route.push(`/classroom?course=en&level=${classroom.module}&classs=${index}`)
     }
 
-    const levelName = levels[classroom.level - 1] // Ajuste para exibir o nome correto do nível
+    // const levelName = levels[classroom.level - 1] // Ajuste para exibir o nome correto do nível
     console.log(classroom)
     return (
             <Box
@@ -52,7 +52,7 @@ const Classroom: React.FC<ClassroomProps> = ({ classroom, goBack }) => {
                 }}
             >
 
-                <Typography variant="h5" sx={{ mb: 2 }}>{levelName}</Typography>
+                <Typography variant="h5" sx={{ mb: 2 }}>{classroom?.module}</Typography>
                 <Box    
                     sx={{
                         width: '80%', margin: 'auto', padding: 2,

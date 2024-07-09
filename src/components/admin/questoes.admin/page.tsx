@@ -1,5 +1,6 @@
+import { debounce } from 'lodash';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Chip, FormControl, InputLabel, MenuItem, Modal, Select, Snackbar, Switch, TextField, Tooltip, Typography } from '@mui/material'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import axiosInstance from '../../../../axios'
 
@@ -18,11 +19,25 @@ const style = {
 };
 
 const ExerciseAdmin = () => {
-  const [themes, setThemes] = useState<Array>(['Greetings & Farewell', 'Personal Information', 'Treatment Pronouns', 'Hints on Politeness', 'Verb to be and Personal Pronouns', 'The Alphabet & Spelling', 'Numbers', 'MATH OPERATIONS / CHARACTERS', 'Countries and Nationality', 'Indefinite / Definite Articles', 'Regular and irregular plural forms', 'Demonstrative Pronouns', 'Present Simple', 'Imperatives', 'Colors', 'Professions', 'Animals', 'Subjects', 'Likes / Dislikes', 'Physical Description', 'Personality / Adjectives', 'Good x bad', 'Family', 'Possessive case', 'Possessive Adjectives', 'Giving directions', 'Prepositions of place', 'Prepositions of location', 'Prepositions of time', 'date','Simple Past','Reflexive Pronouns','Question Words + Simple Past'])
+  const [themes, setThemes] = useState<Array>(['Greetings & Farewell', 'Personal Information', 'Treatment Pronouns', 'Hints on Politeness', 'Verb to be and Personal Pronouns', 'The Alphabet & Spelling', 'Numbers', 'MATH OPERATIONS / CHARACTERS', 'Countries and Nationality', 'Indefinite / Definite Articles', 'Regular and irregular plural forms', 'Demonstrative Pronouns', 'Present Simple', 'Imperatives', 'Colors', 'Professions', 'Animals', 'Subjects', 'Likes / Dislikes', 'Physical Description', 'Personality / Adjectives', 'Good x bad', 'Family', 'Possessive case', 'Possessive Adjectives', 'Giving directions', 'Prepositions of place', 'Prepositions of location', 'Prepositions of time', 'date', 'Simple Past', 'Reflexive Pronouns', 'Question Words + Simple Past'])
+  const patterns = {
+    _id: undefined,
+    course: '',
+    module: '',
+    character: '',
+    question: '',
+    response: [],
+    optionsButton: [],
+    image: '',
+    audio: '',
+    theme: '',
+    test: false,
+    status: true,
+  }
   const [loading, setLoading] = useState<Boolean>(true)
   const [courses, setCourses] = useState<Array>([])
   const [classroom, setClassroom] = useState<Object>({})
-  const [questions, setQuestions] = useState<Object>({})
+  const [questions, setQuestions] = useState<Object>(patterns)
   const [exercises, setExercises] = useState<Object>([])
   const [courseID, setCourseID] = useState(null)
   const [open, setOpen] = useState(false);
@@ -65,12 +80,49 @@ const ExerciseAdmin = () => {
     setOpenSnackbar(false);
   }
 
-  const handleOpen = () => setOpen(true);
+  // Função de debounce
+  // const debounce = (func, delay) => {
+  //   let timer;
+  //   return (...args) => {
+  //     if (timer) clearTimeout(timer);
+  //     timer = setTimeout(() => {
+  //       func.apply(this, args);
+  //     }, delay);
+  //   };
+  // };
+
+  const handleChange = (e: Event) => {
+    const debounceTimeout = setTimeout(() => {
+      const { name, value } = e.target
+      // console.log(`...questions, ${[name]}: ${value}`);
+      setQuestions({ ...questions, [name]: value });
+    }, 50); // Adjust the delay as needed
+
+    // Clear the timeout if the user types again before the delay
+    return () => clearTimeout(debounceTimeout);
+  };
+
+  const handleOpen = () => {
+    const debounceTimeout = setTimeout(() => {
+      setOpen(true)
+    }, 100); // Adjust the delay as needed
+
+    // Clear the timeout if the user types again before the delay
+    return () => clearTimeout(debounceTimeout);
+  };
 
   const handleClose = () => {
-    setOpen(false)
-    setQuestions({})
-    document.querySelector('form').reset()
+    const debounceTimeout = setTimeout(() => {
+      setOpen(false);
+      const form = document.querySelector('form');
+      if (form) {
+        form.reset();
+      }
+      setQuestions(patterns);
+    }, 100); // Adjust the delay as needed
+
+    // Clear the timeout if the user types again before the delay
+    return () => clearTimeout(debounceTimeout);
   };
 
   useEffect(() => {
@@ -144,26 +196,29 @@ const ExerciseAdmin = () => {
 
   const handleCreateExercise = async (e: Event) => {
     e.preventDefault()
-    handleClickSnackbar('Inserir curso')
+    // handleClickSnackbar('Inserir curso')
     const body = {
       ...questions
     }
-    if (!questions.course)
+    if (!body.course)
       return alert('Inserir curso') // handleClickSnackbar('Inserir curso')
-    if (!questions.module)
+    if (!body.module)
       return alert('Inserir módulo') // handleClickSnackbar('Inserir módulo')
-    if (!questions.character)
+    if (!body.character)
       return alert('Inserir personagem') // handleClickSnackbar('Inserir personagem')
-    if (!questions.theme)
+    if (!body.theme)
       return alert('Inserir tema') // handleClickSnackbar('Inserir tema')
-    if (!questions.question)
+    if (!body.question)
       return alert('Inserir questão') // handleClickSnackbar('Inserir questão')
-    if (!questions.response)
+    if (!body.response)
       return alert('Inserir resposta') // handleClickSnackbar('Inserir resposta')
-    if (!questions.status)
+    if (!body.status)
       if (!confirm("O exercício realmente ficara oculto?\nEither OK or Cancel."))
         return
-
+    if (!body._id)
+      delete body._id
+    console.log(body)
+    return
     try {
       const response = await axiosInstance.post(`/admin/create-exercise`, body)
       handleClose()
@@ -197,9 +252,33 @@ const ExerciseAdmin = () => {
   }
 
   const handleUpdateExercise = (item: Object) => {
-    setQuestions(item)
-    handleOpen()
+    const debounceTimeout = setTimeout(() => {
+      setQuestions(item)
+      handleOpen()
+    }, 100); // Adjust the delay as needed
+
+    // Clear the timeout if the user types again before the delay
+    return () => clearTimeout(debounceTimeout);
   }
+
+  // const handleDebouncedChange = debounce((e) => {
+  //   console.time('DebouncedHandler');
+
+  //   // Expensive API Call
+  //   console.time('API Call');
+  //   fetch('/api/search?query=' + e.target.value) // Hypothetical API call
+  //     .then(response => response.json())
+  //     .then(data => {
+  //       console.timeEnd('API Call');
+
+  //       // State Update
+  //       console.time('State Update');
+  //       setSearchResults(data);  // Assuming setSearchResults is a state update
+  //       console.timeEnd('State Update');
+
+  //       console.timeEnd('DebouncedHandler');
+  //     });
+  // }, 500);
 
   if (loading)
     return <Typography>Loading. . .</Typography>
@@ -368,15 +447,14 @@ const ExerciseAdmin = () => {
                 <Select
                   required
                   labelId="demo-simple-select-label"
-                  id="demo-simple-select"
                   label="Course"
                   defaultValue={questions?.course}
                   defaultChecked={questions?.course}
+                  onChange={handleChange}
                   inputProps={{
-                    name: 'Course',
-                    id: 'uncontrolled-native',
+                    name: 'course',
+                    id: 'course',
                   }}
-                  onChange={(e) => setQuestions({ ...questions, course: e.target.value })}
                 >
                   {
                     courses.map((c, i) => (
@@ -391,23 +469,22 @@ const ExerciseAdmin = () => {
                 <Select
                   required
                   labelId="demo-simple-select-label"
-                  id="demo-simple-select"
                   label="module"
                   defaultValue={questions?.module}
                   defaultChecked={questions?.module}
+                  onChange={handleChange}
                   inputProps={{
                     name: 'module',
-                    id: 'uncontrolled-native',
+                    id: 'module',
                   }}
-                  onChange={(e) => setQuestions({ ...questions, module: e.target.value })}
                 >
-                    {
-                      courses.map(c => (
-                        c.modules.map((m, i) => (
-                          <MenuItem value={m.code} key={i} defaultChecked={m.code == questions?.module}>{m.name}</MenuItem>
-                        ))
+                  {
+                    courses.map(c => (
+                      c.modules.map((m, i) => (
+                        <MenuItem value={m.code} key={i} defaultChecked={m.code == questions?.module}>{m.name}</MenuItem>
                       ))
-                    }
+                    ))
+                  }
                 </Select>
               </FormControl>
               <FormControl fullWidth>
@@ -415,15 +492,14 @@ const ExerciseAdmin = () => {
                 <Select
                   required
                   labelId="demo-simple-select-label"
-                  id="demo-simple-select"
                   label="character"
-                  inputProps={{
-                    name: 'character',
-                    id: 'uncontrolled-native',
-                  }}
                   defaultValue={questions?.character}
                   defaultChecked={questions?.character}
-                  onChange={(e) => setQuestions({ ...questions, character: e.target.value })}
+                  onChange={handleChange}
+                  inputProps={{
+                    name: 'character',
+                    id: 'character',
+                  }}
                 >
                   {
                     characters.map((c, i) => (
@@ -433,8 +509,8 @@ const ExerciseAdmin = () => {
                 </Select>
               </FormControl>
               <Box>
-                <TextField id="outlined-basic" label="Questão (Pergunta, palavra, frase ...)" variant="outlined" type='text' fullWidth required defaultValue={questions?.question}
-                  onChange={(e) => setQuestions({ ...questions, question: e.target.value })}
+                <TextField id="question" label="Questão (Pergunta, palavra, frase ...)" name='question' variant="outlined" type='text' fullWidth required defaultValue={questions?.question}
+                  onChange={handleChange}
                 />
               </Box>
               <Box
@@ -443,7 +519,8 @@ const ExerciseAdmin = () => {
                 alignItems='center'
                 flexWrap='wrap'
               >
-                <TextField id="response" label="Resposta" variant="outlined" type='text' onKeyDown={(e) => e.key === 'Enter' ? handleInsertItem('response', 'response', e) : ''}
+                <TextField id="response" label="Resposta" variant="outlined" type='text'
+                  onKeyDown={(e) => e.key === 'Enter' ? handleInsertItem('response', 'response', e) : ''}
                   sx={{ width: '80%' }}
                 />
                 <Button
@@ -466,7 +543,8 @@ const ExerciseAdmin = () => {
                 alignItems='center'
                 flexWrap='wrap'
               >
-                <TextField id="options" label="Butões de Opção" variant="outlined" type='text' onKeyDown={(e) => e.key === 'Enter' ? handleInsertItem('options', 'optionsButton', e) : ''}
+                <TextField id="options" label="Butões de Opção" variant="outlined" type='text'
+                  onKeyDown={(e) => e.key === 'Enter' ? handleInsertItem('options', 'optionsButton', e) : ''}
                   sx={{ width: '80%' }}
                 />
                 <Button
@@ -484,15 +562,15 @@ const ExerciseAdmin = () => {
                 </Box>
               </Box>
               <Box>
-                <TextField id="outlined-basic" label="Image (nome img.webp)" variant="outlined" type='text' fullWidth
+                <TextField id="image" label="Image (nome img.webp)" variant="outlined" type='text' fullWidth name='image'
                   defaultValue={questions?.image}
-                  onChange={(e) => setQuestions({ ...questions, image: e.target.value })}
+                  onChange={handleChange}
                 />
               </Box>
               <Box>
-                <TextField id="outlined-basic" label="Audio (nome audio.mp3)" variant="outlined" type='text' fullWidth
+                <TextField id="audio" label="Audio (nome audio.mp3)" variant="outlined" type='text' fullWidth name='audio'
                   defaultValue={questions?.audio}
-                  onChange={(e) => setQuestions({ ...questions, audio: e.target.value })}
+                  onChange={handleChange}
                 />
               </Box>
               <FormControl fullWidth>
@@ -500,15 +578,14 @@ const ExerciseAdmin = () => {
                 <Select
                   required
                   labelId="demo-simple-select-label"
-                  id="demo-simple-select"
                   label="theme"
                   defaultValue={questions?.theme}
                   defaultChecked={questions?.theme}
+                  onChange={handleChange}
                   inputProps={{
+                    id: 'theme',
                     name: 'theme',
-                    id: 'uncontrolled-native',
                   }}
-                  onChange={(e) => setQuestions({ ...questions, theme: e.target.value })}
                 >
                   {
                     themes.map((t, i) => (
