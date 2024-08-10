@@ -19,6 +19,11 @@ const Header: React.FC = () => {
     const handleClose = () => {
         setAnchorEl(null);
     };
+
+    const handleMenu = () => {
+        handleClose()
+        updatePage(4)
+    }
     
     return (
         <Box
@@ -85,8 +90,7 @@ const Header: React.FC = () => {
                     'aria-labelledby': 'basic-button',
                 }}
             >
-                <MenuItem onClick={() => getUser()}>User</MenuItem>
-                <MenuItem onClick={() => updatePage(4)}>Profile</MenuItem>
+                <MenuItem onClick={handleMenu}>Profile</MenuItem>
                 <MenuItem onClick={logoutUser}>Logout</MenuItem>
             </Menu>
         </Box >

@@ -39,6 +39,39 @@ module.exports = function async() {
 
   });
 
+  router.put('/update-user', async (req, res) => {
+    try {
+      // const userId = req.params.id; // Obter ID do usuário da URL
+      const updatedData = req.body; // Dados atualizados do corpo da requisição
+      const userId = req.body._id
+      delete updatedData._id
+      const user = await User.findByIdAndUpdate(userId, updatedData);
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+      return res.status(200).json(user);
+    } catch (updateError) {
+      console.error("Error updating exercise:", updateError);
+      return res.status(500).json({ error: "Error updating user" });
+    }
+  });
+
+  router.put('/update-continue', async (req, res) => {
+    try {
+      // const userId = req.params.id; // Obter ID do usuário da URL
+      const { cont } = req.body; // Dados atualizados do corpo da requisição
+      const userId = req.body._id
+      const user = await User.findByIdAndUpdate(userId, { $set: { [`continue.0`]: cont } }, { new: true });
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+      return res.status(200);
+    } catch (error) {
+      console.error("Error updating exercise:", error);
+      return res.status(500).json({ error: "Error updating user" });
+    }
+  });
+
   router.post('/auth', async (req, res) => {
     try {
       const body = req.body
@@ -64,9 +97,6 @@ module.exports = function async() {
       } else {
         return res.status(401).json({ msg: "Usuário desconhecido!" });
       }
-
-
-
     } catch (error) {
       console.log(error)
       res.status(500).json({ error: error });

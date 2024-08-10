@@ -1,9 +1,14 @@
 "use client"
-import { Box, Button, Typography, Snackbar } from "@mui/material";
+import { Box, Button, Typography, Snackbar, IconButton } from "@mui/material";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import axiosInstance from "../../../axios";
 import Material from "@/components/material/page";
+import { ArrowBack } from "@mui/icons-material";
+import { PageContext } from "@/contexts/PageProvider";
+import { UserContext } from "@/contexts/UserProvider";
+
+import Account from '@/components/account/page';
 
 //component
 interface Item {
@@ -25,33 +30,48 @@ interface PageProps {
 
 export default function Classroom({ searchParams }: PageProps) {
     const router = useRouter()
+    const { page, updatePage } = useContext(PageContext)
+    const { user } = useContext(UserContext)
     const course = '667410f8a557fa2dad807aef'
     const { level, classs } = searchParams
     const [classNumber, setClassNumber] = useState<number>(parseInt(classs) || 1)
     const [loading, setLoading] = useState<Boolean>(true)
     const [classroom, setClassroom] = useState<Array | null>([]);
-    const lesson = classroom.filter((l) => l.number === classNumber)[0]
-    const [videoIndex, setVideoIndex] = useState<number>(0);
+    const [videoIndex, setVideoIndex] = useState<number>(classNumber);
+    const lesson = classroom.filter((l) => l.number === videoIndex)[0]
+
+    if (!user || !user._id) return router.push('/')
 
     useEffect(() => {
-        // Aqui você pode chamar a função para fazer a solicitação HTTP
         httpRequest();
     }, [])
-
-    const handleGoBack = () => {
-        setClassroom(null)
-    }
-
-    const handleWatchVideo = () => {
-        setClassroom(1)
-    }
 
     const handlePrevious = () => {
         setVideoIndex((prevIndex) => (prevIndex > 0 ? prevIndex - 1 : prevIndex))
     }
 
     const handleNext = () => {
-        setVideoIndex((prevIndex) => (prevIndex < videos.length - 1 ? prevIndex + 1 : prevIndex))
+        setVideoIndex((prevIndex) => (prevIndex < classroom.length - 1 ? prevIndex + 1 : prevIndex))
+        handleUpdateContinue()
+    }
+
+    const handleUpdateContinue = async () => {
+        try {
+            let cont = `classroom?course=en&level=${level}&classs=${videoIndex+1}`
+            const body = {
+                _id: user?._id,
+                cont: cont
+            }
+            console.log(body)
+            await axiosInstance.put(`/user/update-continue`, body)
+        } catch (error) {
+            console.log(error)
+        }
+
+    }
+    const handleGoBackPage = () => {
+        updatePage(0)
+        return router.push('/')
     }
 
     // Função para a solicitação HTTP, você pode implementá-la conforme necessário
@@ -72,10 +92,14 @@ export default function Classroom({ searchParams }: PageProps) {
         }
 
     }
+
+    const handlePageModule = () => {
+
+    }
+
     if (loading)
         return <Typography>loading</Typography>
 
-    console.log(lesson.video)
     return (
         <Box
             sx={{
@@ -88,13 +112,29 @@ export default function Classroom({ searchParams }: PageProps) {
                 },
             }}
         >
-            {/* <Button onClick={goBack} sx={{ marginBottom: '10px' }}>Go Back</Button> */}
-            {/* <Typography variant="h5" sx={{ marginBottom: '10px' }}>List Videos</Typography>
-            <Typography variant="h6" sx={{ marginBottom: '20px' }}>Module {level}</Typography>
-            <Button variant="contained" color="primary" onClick={handleWatchVideo} sx={{ marginBottom: '20px' }}>Voltar para sala de aula</Button> */}
+            <Box
+                sx={{
+                    display: 'flex',
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    padding: 2,
+                    margin: 2
+                }}
+            >
+                <Button variant="text" startIcon={<ArrowBack />} onClick={handleGoBackPage}>
+                    To go back
+                </Button>
+                <Typography variant="subtitle1" component="h1" textAlign="center">
+                    {lesson?.title}
+                </Typography>
+                <Typography variant="body1" component="h2" textAlign="center" textTransform="uppercase">
+                    {level}
+                </Typography>
+            </Box>
             <Box textAlign="center" sx={{ marginBottom: '20px', position: 'relative', paddingBottom: '56.25%', height: 0, overflow: 'hidden', maxWidth: '100%' }}>
                 <iframe
-                    src={`https://www.youtube.com/embed/${lesson.video}`}
+                    src={`https://www.youtube.com/embed/${lesson?.video}`}
                     title="YouTube video player"
                     frameBorder="0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -111,17 +151,26 @@ export default function Classroom({ searchParams }: PageProps) {
                 ></iframe>
             </Box>
             <Box>
-                <Typography variant="subtitle1">{lesson.title}</Typography>
-                <Typography variant="body2">{lesson.description}</Typography>
+                <Typography variant="subtitle1">{lesson?.title}</Typography>
+                <Typography variant="body2">{lesson?.description}</Typography>
             </Box>
-            <Box display="flex" justifyContent="space-between" sx={{ width: '50%', margin: 'auto', marginTop: '20px' }}>
-                <Button variant="contained" color="secondary" onClick={handlePrevious} disabled={classNumber === 1}>
-                    Anterior
+            <Box display="flex" justifyContent="center" flexWrap="wrap" gap={2} sx={{ width: '90%', margin: 'auto', marginTop: '20px', fontSize: "0.8em" }}>
+                <Button variant="contained" color="secondary" onClick={handlePrevious} disabled={videoIndex < 2}>
+                    Previous
                 </Button>
-                <Button variant="contained" color="secondary" onClick={handleNext} disabled={classNumber === classroom.length}>
-                    Próximo
+                <Button variant="contained" color="primary" onClick={handlePrevious}>
+                    E-Book
+                </Button>
+                <Button variant="contained" color="secondary" onClick={handleNext} disabled={videoIndex + 1 === classroom.length}>
+                    Next
                 </Button>
             </Box>
+            {videoIndex + 1 === classroom.length
+                && 
+                <Button variant="text" sx={{marginY: 2}} onClick={handleGoBackPage}>
+                    Module finished. Click here to return to the course area
+                </Button>
+            }
             <Material lesson={lesson} />
         </Box>
     )

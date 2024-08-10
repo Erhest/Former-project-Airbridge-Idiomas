@@ -8,11 +8,6 @@ interface ClassroomProps {
     goBack: () => void
 }
 
-const levels = [
-    "Basic 1", "Basic 2", "Basic 3",
-    "Intermediate 1", "Intermediate 2", "Intermediate 3",
-    "Advanced 1", "Advanced 2", "Advanced 3"
-]
 
 const Classroom: React.FC<ClassroomProps> = ({ classroom, goBack }) => {
     const route = useRouter()

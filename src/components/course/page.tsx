@@ -25,6 +25,22 @@ const Course = () => {
         setLevel(modules[module])
     }
 
+    function compareModules(a, b) {
+        const levels = ['b', 'inter', 'adv']; // Ordena por nível
+        const levelIndexA = levels.indexOf(a.module[0]);
+        const levelIndexB = levels.indexOf(b.module[0]);
+      
+        // Inverte os sinais de comparação para ordem decrescente
+        if (levelIndexA > levelIndexB) {
+          return -1;
+        } else if (levelIndexA < levelIndexB) {
+          return 1;
+        } else {
+          // Se os níveis forem iguais, ordena por ordem numérica (crescente)
+          return parseInt(a.module.slice(1)) - parseInt(b.module.slice(1));
+        }
+      }
+
     const httpRequest = async () => {
         setLoading(true)
         setError(null)
@@ -35,7 +51,9 @@ const Course = () => {
             }
             console.log(response.data)
             setCourse(response.data?.course)
-            setModules(response.data?.modules)
+            let module =  response.data?.modules
+            module.sort(compareModules);
+            setModules(module)
         } catch (error) {
             console.error("Failed to fetch last level:", error)
             setError(`Failed to fetch last level: ${error?.message}`)
@@ -120,7 +138,7 @@ const Course = () => {
                                     <Avatar sx={{ bgcolor: index < 3 ? "secondary.main" : index < 6 ? "primary.main": "success.main", mb: 1 }}>
                                         <PlayArrowIcon />
                                     </Avatar>
-                                    <Typography variant="h6">{module?.module}</Typography>
+                                    <Typography variant="h6">{module?.module.toUpperCase()}</Typography>
                                     <Typography variant="body2">{module?.classrooms.length} aulas</Typography>
                                 </Button>   
                             </Grid>

@@ -23,6 +23,18 @@ const UserSchema = new mongoose.Schema(
       type: Boolean,
       default: false, 
     },
+    phoneVerified: {
+      type: Boolean,
+      default: false, 
+    },
+    cpf: {
+      type: String,
+      required: false,
+    },
+    birthday: {
+      type: Date,
+      required: false,
+    },
     phone: {
       type: String,
       required: false,
@@ -41,11 +53,11 @@ const UserSchema = new mongoose.Schema(
     }],
     continue: [{
       type: Array,
-      default: [{course: 'en', level: 'B1', classroom: '1'}], //Continuar onde parou
+      default: ["classroom?course=en&level=b1&classs=1"], //Continuar onde parou
     }],
     plan: {
-      type: Boolean,
-      default: false, //Gratuito
+      type: String, // [ 'Basic', 'Basic +', 'Premiun']
+      required: false,
     },
   },
   { timestamps: true }

@@ -132,16 +132,21 @@ const Login = () => {
         }
     }
 
-    const handleForgotPassword = () => {
+    const handleForgotPassword = async () => {
         setError('')
-
         if (!email) {
             setError('Por favor, preencha o campo de e-mail.')
             return;
         }
-        console.log('Enviando e-mail de recuperação para:', email)
-        setIsForgotPassword(false);
-        setIsLogin(true);
+        try {
+            const response = await axiosInstance.get(`/auth/forgot-password/${email}`)
+            // console.log('Enviando e-mail de recuperação para:', email)
+            // setIsForgotPassword(false);
+            // setIsLogin(true);
+        } catch (error) {
+            console.error(error);
+            setError('Erro ao recuperar senha.')
+        }
     }
 
     return (
@@ -168,10 +173,21 @@ const Login = () => {
             >
                 {!isForgotPassword ? (
                     <>
-                        <Typography variant="h5" gutterBottom>
+                        <Typography variant="h5" gutterBottom textAlign="center">
                             {isLogin ? 'Entrar' : 'Registrar'}
                         </Typography>
-                        <Google handleGoogle={handleGoogle} />
+                        <Box
+                            sx={{
+                                display: "flex",
+                                justifyContent: "center",
+                                alignItems: "center",
+                                flexDirection: "column",
+                                margin: 5,
+                                textAlign: "center"
+                            }}
+                        >
+                            <Google handleGoogle={handleGoogle} />
+                        </Box>
                         <Typography variant="body1" align="center">
                             {isLogin ? 'ou entre com seu e-mail' : 'ou registre-se com seu e-mail'}
                         </Typography>

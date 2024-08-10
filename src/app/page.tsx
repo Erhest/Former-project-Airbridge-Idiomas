@@ -44,18 +44,18 @@ const Home = () => {
                 <Button fullWidth onClick={() => updatePage(0)}>
                     <CustomIcon1 fontSize="large" />
                 </Button>
-                <Button fullWidth onClick={() => updatePage(1)}>
-                    <CustomIcon2 fontSize="large" />
-                </Button>
                 <Button fullWidth onClick={() => updatePage(2)}>
                     <CustomIcon3 fontSize="large" />
                 </Button>
-                <Button fullWidth onClick={() => updatePage(3)}>
+                <Button fullWidth onClick={() => updatePage(1)}>
+                    <CustomIcon2 fontSize="large" />
+                </Button>
+                {/* <Button fullWidth onClick={() => updatePage(3)}>
                     <CustomIcon4 fontSize="large" />
                 </Button>
                 <Button fullWidth onClick={() => updatePage(4)}>
                     <CustomIcon5 fontSize="large" />
-                </Button>
+                </Button> */}
             </Box>
         </Box>
     )

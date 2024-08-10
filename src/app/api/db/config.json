@@ -1,3 +1,8 @@
 {
-    "secret" : "951040a9432833c2cc173283f9fb4128bdc0b711"
+    "secret": "951040a9432833c2cc173283f9fb4128bdc0b711",
+    "host": "smtpi.kinghost.net",
+    "port": 587,
+    "service": "kinghost",
+    "user": "comercial@airbridge.com.br",
+    "pass": "cidarta@18"
 }

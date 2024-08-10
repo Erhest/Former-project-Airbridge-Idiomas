@@ -310,11 +310,11 @@ export default function Exercise({ params, searchParams }: PageProps) {
       {
         exercise &&
         <Box>
-          <Typography>Exercise ID: {exercise._id}</Typography>
+          {/* <Typography>Exercise ID: {exercise._id}</Typography>
           <Typography>Module: {exercise.module}</Typography>
           <Typography>Theme: {exercise.theme}</Typography>
           <Typography>Prova: {exercise.test ? 'Sim' : 'Não, apenas exercício.'}</Typography>
-          <Typography>Personagem: {exercise.character}</Typography>
+          <Typography>Personagem: {exercise.character}</Typography> */}
 
           <Box>
             <Typography variant="h4" textAlign='center'>{exercise.question}</Typography>

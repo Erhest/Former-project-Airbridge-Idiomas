@@ -14,12 +14,30 @@ export default function Exercises(props: Object) {
     httpRequest()
   }, [])
 
+  function compareModules(a, b) {
+    const levels = ['b', 'inter', 'adv']; // Ordena por nível
+    const levelIndexA = levels.indexOf(a.module[0]);
+    const levelIndexB = levels.indexOf(b.module[0]);
+
+    // Inverte os sinais de comparação para ordem decrescente
+    if (levelIndexA > levelIndexB) {
+      return -1;
+    } else if (levelIndexA < levelIndexB) {
+      return 1;
+    } else {
+      // Se os níveis forem iguais, ordena por ordem numérica (crescente)
+      return parseInt(a.module.slice(1)) - parseInt(b.module.slice(1));
+    }
+  }
+
   const httpRequest = async () => {
     try {
       setLoading(true)
       const response = await axiosInstance.get(`/exercise/list-exercise/${course}`)
       console.log(response)
-      setExercises(response.data)
+      let data = response.data
+      data.sort(compareModules);
+      setExercises(data)
       setLoading(false)
     } catch (error) {
       console.log(error)
@@ -42,12 +60,13 @@ export default function Exercises(props: Object) {
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: "repeat(6, 1fr)", // Adjust the number of columns as needed
+          gridTemplateColumns: "repeat(3, 1fr)", // Adjust the number of columns as needed
           gap: 4,
         }}
       >
         {exercises?.map((c, i) => (
           <Button
+            key={c.module}
             variant="contained"
             sx={{
               width: "1auto",
