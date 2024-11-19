@@ -150,146 +150,156 @@ const Login = () => {
     }
 
     return (
-        <Box
-            sx={{
-                width: '100vw',
-                height: '100vh',
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                backgroundColor: '#003974',
-            }}
-        >
-            <Box
-                sx={{
-                    mx: 'auto',
-                    mt: 4,
-                    p: 2,
-                    border: '1px solid #ccc',
-                    borderRadius: 4,
-                    backgroundColor: '#fff',
-                    color: '#003974',
-                }}
-            >
-                {!isForgotPassword ? (
-                    <>
-                        <Typography variant="h5" gutterBottom textAlign="center">
-                            {isLogin ? 'Entrar' : 'Registrar'}
-                        </Typography>
-                        <Box
-                            sx={{
-                                display: "flex",
-                                justifyContent: "center",
-                                alignItems: "center",
-                                flexDirection: "column",
-                                margin: 5,
-                                textAlign: "center"
-                            }}
-                        >
-                            <Google handleGoogle={handleGoogle} />
-                        </Box>
-                        <Typography variant="body1" align="center">
-                            {isLogin ? 'ou entre com seu e-mail' : 'ou registre-se com seu e-mail'}
-                        </Typography>
-                        <TextField
-                            label="E-mail"
-                            variant="outlined"
-                            fullWidth
-                            margin="normal"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value.trim())}
-                        />
-                        <TextField
-                            label="Senha"
-                            variant="outlined"
-                            fullWidth
-                            margin="normal"
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value.trim())}
-                        />
-                        {!isLogin && (
-                            <TextField
-                                label="Confirme a senha"
-                                variant="outlined"
-                                fullWidth
-                                margin="normal"
-                                type="password"
-                                value={confirmPassword}
-                                onChange={(e) => setConfirmPassword(e.target.value.trim())}
-                            />
-                        )}
-                        <Button
-                            variant="contained"
-                            sx={{
-                                backgroundColor: '#005CBA',
-                                '&:hover': { backgroundColor: '#003974' },
-                                color: '#fff',
-                                mt: 2,
-                            }}
-                            fullWidth
-                            onClick={isLogin ? handleLogin : handleRegister}
-                        >
-                            {isLogin ? 'Entrar' : 'Registrar'}
-                        </Button>
-                        {isLogin && (
-                            <Typography variant="body2" align="center" mt={2}>
-                                <Button onClick={() => setIsForgotPassword(true)} sx={{ color: '#005CBA' }}>
-                                    Esqueceu a senha?
-                                </Button>
-                            </Typography>
-                        )}
-                        {error && (
-                            <Typography variant="body2" color="error" mt={2} align="center">
-                                {error}
-                            </Typography>
-                        )}
-                        <Typography variant="body2" align="center" mt={2}>
-                            {isLogin ? 'Não tem uma conta?' : 'Já tem uma conta?'}{' '}
-                            <Button onClick={() => setIsLogin(!isLogin)} sx={{ color: '#005CBA' }}>
-                                {isLogin ? 'Cadastre-se' : 'Faça login'}
-                            </Button>
-                        </Typography>
-                    </>
-                ) : (
-                    <>
-                        <Typography variant="h5" gutterBottom>
-                            Recuperar Senha
-                        </Typography>
-                        <TextField
-                            label="E-mail"
-                            variant="outlined"
-                            fullWidth
-                            margin="normal"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                        />
-                        <Button
-                            variant="contained"
-                            sx={{
-                                backgroundColor: '#005CBA',
-                                '&:hover': { backgroundColor: '#003974' },
-                                color: '#fff',
-                                mt: 2,
-                            }}
-                            fullWidth
-                            onClick={handleForgotPassword}
-                        >
-                            Enviar E-mail de Recuperação
-                        </Button>
-                        {error && (
-                            <Typography variant="body2" color="error" mt={2} align="center">
-                                {error}
-                            </Typography>
-                        )}
-                        <Typography variant="body2" align="center" mt={2}>
-                            <Button onClick={() => setIsForgotPassword(false)} sx={{ color: '#005CBA' }}>
-                                Voltar ao Login
-                            </Button>
-                        </Typography>
-                    </>
-                )}
-            </Box>
+        // <Box
+        //     sx={{
+        //         width: '100vw',
+        //         height: '100vh',
+        //         display: 'flex',
+        //         justifyContent: 'center',
+        //         alignItems: 'center',
+        //         backgroundColor: '#003974',
+        //     }}
+        // >
+        //     <Box
+        //         sx={{
+        //             mx: 'auto',
+        //             mt: 4,
+        //             p: 2,
+        //             border: '1px solid #ccc',
+        //             borderRadius: 4,
+        //             backgroundColor: '#fff',
+        //             color: '#003974',
+        //         }}
+        //     >
+        //         {!isForgotPassword ? (
+        //             <>
+        //                 <Typography variant="h5" gutterBottom textAlign="center">
+        //                     {isLogin ? 'Entrar' : 'Registrar'}
+        //                 </Typography>
+        //                 <Box
+        //                     sx={{
+        //                         display: "flex",
+        //                         justifyContent: "center",
+        //                         alignItems: "center",
+        //                         flexDirection: "column",
+        //                         margin: 5,
+        //                         textAlign: "center"
+        //                     }}
+        //                 >
+        //                     <Google handleGoogle={handleGoogle} />
+        //                 </Box>
+        //                 <Typography variant="body1" align="center">
+        //                     {isLogin ? 'ou entre com seu e-mail' : 'ou registre-se com seu e-mail'}
+        //                 </Typography>
+        //                 <TextField
+        //                     label="E-mail"
+        //                     variant="outlined"
+        //                     fullWidth
+        //                     margin="normal"
+        //                     value={email}
+        //                     onChange={(e) => setEmail(e.target.value.trim())}
+        //                 />
+        //                 <TextField
+        //                     label="Senha"
+        //                     variant="outlined"
+        //                     fullWidth
+        //                     margin="normal"
+        //                     type="password"
+        //                     value={password}
+        //                     onChange={(e) => setPassword(e.target.value.trim())}
+        //                 />
+        //                 {!isLogin && (
+        //                     <TextField
+        //                         label="Confirme a senha"
+        //                         variant="outlined"
+        //                         fullWidth
+        //                         margin="normal"
+        //                         type="password"
+        //                         value={confirmPassword}
+        //                         onChange={(e) => setConfirmPassword(e.target.value.trim())}
+        //                     />
+        //                 )}
+        //                 <Button
+        //                     variant="contained"
+        //                     sx={{
+        //                         backgroundColor: '#005CBA',
+        //                         '&:hover': { backgroundColor: '#003974' },
+        //                         color: '#fff',
+        //                         mt: 2,
+        //                     }}
+        //                     fullWidth
+        //                     onClick={isLogin ? handleLogin : handleRegister}
+        //                 >
+        //                     {isLogin ? 'Entrar' : 'Registrar'}
+        //                 </Button>
+        //                 {isLogin && (
+        //                     <Typography variant="body2" align="center" mt={2}>
+        //                         <Button onClick={() => setIsForgotPassword(true)} sx={{ color: '#005CBA' }}>
+        //                             Esqueceu a senha?
+        //                         </Button>
+        //                     </Typography>
+        //                 )}
+        //                 {error && (
+        //                     <Typography variant="body2" color="error" mt={2} align="center">
+        //                         {error}
+        //                     </Typography>
+        //                 )}
+        //                 <Typography variant="body2" align="center" mt={2}>
+        //                     {isLogin ? 'Não tem uma conta?' : 'Já tem uma conta?'}{' '}
+        //                     <Button onClick={() => setIsLogin(!isLogin)} sx={{ color: '#005CBA' }}>
+        //                         {isLogin ? 'Cadastre-se' : 'Faça login'}
+        //                     </Button>
+        //                 </Typography>
+        //             </>
+        //         ) : (
+        //             <>
+        //                 <Typography variant="h5" gutterBottom>
+        //                     Recuperar Senha
+        //                 </Typography>
+        //                 <TextField
+        //                     label="E-mail"
+        //                     variant="outlined"
+        //                     fullWidth
+        //                     margin="normal"
+        //                     value={email}
+        //                     onChange={(e) => setEmail(e.target.value)}
+        //                 />
+        //                 <Button
+        //                     variant="contained"
+        //                     sx={{
+        //                         backgroundColor: '#005CBA',
+        //                         '&:hover': { backgroundColor: '#003974' },
+        //                         color: '#fff',
+        //                         mt: 2,
+        //                     }}
+        //                     fullWidth
+        //                     onClick={handleForgotPassword}
+        //                 >
+        //                     Enviar E-mail de Recuperação
+        //                 </Button>
+        //                 {error && (
+        //                     <Typography variant="body2" color="error" mt={2} align="center">
+        //                         {error}
+        //                     </Typography>
+        //                 )}
+        //                 <Typography variant="body2" align="center" mt={2}>
+        //                     <Button onClick={() => setIsForgotPassword(false)} sx={{ color: '#005CBA' }}>
+        //                         Voltar ao Login
+        //                     </Button>
+        //                 </Typography>
+        //             </>
+        //         )}
+        //     </Box>
+        // </Box>
+        <Box>
+            <Typography>Aqui Kenji</Typography>
+            <Typography>Component Account</Typography>
+            <Typography>Utilizar o form com Submit e os inputs com required</Typography>
+            <Typography>Inserir botão do google no cadastro</Typography>
+            <Typography>Inserir checkbox de confirmação (required tbm)</Typography>
+            <Typography>Usar e.preventDefault() nas funções que forem usadas no submit</Typography>
+            <Typography>No botão portal do aluno enviar pra pagina /login se não estiver conectado</Typography> 
+            <Typography>utilizar a função handleRegister e handleRegisterGoogle</Typography> 
         </Box>
     )
 }
